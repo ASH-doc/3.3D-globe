@@ -7,7 +7,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
 
   <script type="importmap">
     {
@@ -17,6 +16,998 @@
       }
     }
   </script>
+
+  <style>
+    :root {
+      --bg-space: #030712;
+      --bg-panel: rgba(9, 15, 29, 0.72);
+      --bg-panel-strong: rgba(8, 13, 26, 0.88);
+      --bg-item: rgba(255, 255, 255, 0.035);
+      --bg-item-hover: rgba(255, 255, 255, 0.08);
+      --bg-item-active: rgba(56, 189, 248, 0.14);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-active: rgba(56, 189, 248, 0.55);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-space);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #canvas-container.is-dragging {
+      cursor: grabbing;
+    }
+
+    #canvas-container.is-pointer {
+      cursor: pointer;
+    }
+
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 52%, rgba(2, 6, 18, 0.62) 100%),
+        linear-gradient(180deg, rgba(2, 6, 18, 0.45) 0%, transparent 14%, transparent 86%, rgba(2, 6, 18, 0.55) 100%);
+    }
+
+    /* Loading Screen */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, #091428 0%, #030712 72%);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+    }
+
+    .loading-screen.is-loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.18);
+      border-top-color: var(--accent-cyan);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
+      animation: spin 1s linear infinite;
+      margin-bottom: 18px;
+    }
+
+    .loader-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .loader-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      max-width: 380px;
+      line-height: 1.5;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Glass Surface */
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-glass);
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: calc(20px + var(--safe-left));
+      right: calc(20px + var(--safe-right));
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .brand,
+    .top-bar-right {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      padding: 8px 14px 8px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 14, 28, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-orbit {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-right-color: transparent;
+      animation: spin 9s linear infinite;
+    }
+
+    .brand-core {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #bae6fd, #0284c7);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+
+    .brand-title span {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .brand-subtitle {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 14, 28, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .status-dot.is-active {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    .status-dot.is-focused {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.72; }
+    }
+
+    .icon-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(12, 20, 38, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 38px;
+    }
+
+    /* Left Side Panel: Featured Locations */
+    .locations-panel {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      left: calc(20px + var(--safe-left));
+      bottom: calc(84px + var(--safe-bottom));
+      width: 296px;
+      max-height: 640px;
+      z-index: 12;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .panel-header {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .count-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .panel-caption {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 3px;
+      background: rgba(2, 6, 18, 0.48);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .filter-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 500;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-tab.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .locations-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .locations-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .locations-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .locations-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 99px;
+    }
+
+    .location-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-item);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+    }
+
+    .location-item:hover {
+      background: var(--bg-item-hover);
+      border-color: rgba(148, 163, 184, 0.2);
+      transform: translateX(2px);
+    }
+
+    .location-item.is-selected {
+      background: var(--bg-item-active);
+      border-color: var(--border-active);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.14);
+    }
+
+    .loc-beacon {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+      background: var(--item-color, var(--accent-cyan));
+      box-shadow: 0 0 10px var(--item-color, var(--accent-cyan));
+    }
+
+    .location-item.is-selected .loc-beacon {
+      transform: scale(1.25);
+      box-shadow: 0 0 14px var(--item-color, var(--accent-cyan)), 0 0 4px #ffffff;
+    }
+
+    .loc-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .loc-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .loc-name {
+      font-family: var(--font-display);
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .loc-country {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .loc-summary {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Mobile Quick-Select Strip (hidden on desktop) */
+    .mobile-chips {
+      display: none;
+    }
+
+    /* Right Side Panel: Selected Location Details */
+    .detail-panel {
+      position: fixed;
+      top: calc(74px + var(--safe-top));
+      right: calc(20px + var(--safe-right));
+      width: 336px;
+      z-index: 14;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, visibility 0.32s;
+    }
+
+    .detail-panel.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateX(26px) scale(0.98);
+    }
+
+    .detail-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .detail-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .category-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .country-label {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .detail-name {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .detail-short {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .detail-divider {
+      height: 1px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.4), rgba(148, 163, 184, 0.1) 70%, transparent);
+      margin: 14px 0;
+    }
+
+    .detail-description {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.58;
+      margin-bottom: 16px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: rgba(2, 6, 18, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .detail-actions {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(37, 99, 235, 0.88));
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
+    }
+
+    .action-btn.primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .action-btn.secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text-primary);
+    }
+
+    .action-btn.secondary:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    /* Floating 3D Marker Tooltip */
+    .globe-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      width: max-content;
+      max-width: 248px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(6, 11, 23, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.18);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate3d(-50%, calc(-100% - 18px), 0) scale(0.95);
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+      will-change: transform, opacity;
+    }
+
+    .globe-tooltip::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 10px;
+      height: 10px;
+      background: rgba(6, 11, 23, 0.92);
+      border-right: 1px solid rgba(125, 211, 252, 0.35);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.35);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .globe-tooltip.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .tooltip-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .tooltip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .tooltip-country {
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .tooltip-name {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .tooltip-desc {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    .tooltip-hint {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.66rem;
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    .globe-tooltip.is-locked .tooltip-hint {
+      display: none;
+    }
+
+    /* Subtle Interaction Hint */
+    .interaction-hint {
+      position: fixed;
+      bottom: calc(76px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(6, 11, 24, 0.52);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .interaction-hint.is-faded {
+      opacity: 0;
+      transform: translate(-50%, 8px);
+    }
+
+    .hint-sep {
+      color: var(--text-muted);
+    }
+
+    /* Bottom Controls Dock */
+    .controls-dock {
+      position: fixed;
+      bottom: calc(18px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: var(--radius-pill);
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      min-height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .dock-btn.is-active {
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.34);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
+    }
+
+    /* Tablet Adjustments */
+    @media (max-width: 1080px) {
+      .locations-panel {
+        width: 262px;
+      }
+      .detail-panel {
+        width: 304px;
+      }
+      .interaction-hint {
+        display: none;
+      }
+    }
+
+    /* Mobile Touch-First Layout */
+    @media (max-width: 768px) {
+      .top-bar {
+        top: calc(10px + var(--safe-top));
+        left: calc(12px + var(--safe-left));
+        right: calc(12px + var(--safe-right));
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .status-pill {
+        padding: 7px 10px;
+        font-size: 0.7rem;
+      }
+
+      .mobile-only {
+        display: inline-flex;
+      }
+
+      .locations-panel {
+        top: calc(58px + var(--safe-top));
+        left: 12px;
+        right: 12px;
+        bottom: auto;
+        width: auto;
+        max-height: min(62dvh, 440px);
+        z-index: 25;
+        background: var(--bg-panel-strong);
+        transform: translateY(-16px) scale(0.98);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .locations-panel.is-mobile-open {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+
+      .mobile-chips {
+        position: fixed;
+        top: calc(58px + var(--safe-top));
+        left: 0;
+        right: 0;
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .mobile-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mobile-chip {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 6px 12px;
+        border-radius: var(--radius-pill);
+        background: rgba(9, 15, 29, 0.76);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .mobile-chip.is-selected {
+        background: rgba(56, 189, 248, 0.22);
+        border-color: var(--border-active);
+        color: #ffffff;
+      }
+
+      .mobile-chip-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--chip-color, var(--accent-cyan));
+        box-shadow: 0 0 6px var(--chip-color, var(--accent-cyan));
+      }
+
+      .detail-panel {
+        top: auto;
+        left: 12px;
+        right: 12px;
+        bottom: calc(64px + var(--safe-bottom));
+        width: auto;
+        max-height: 41dvh;
+        overflow-y: auto;
+        padding: 14px 15px;
+        background: var(--bg-panel-strong);
+      }
+
+      .detail-panel.is-hidden {
+        transform: translateY(24px);
+      }
+
+      .detail-name {
+        font-size: 1.22rem;
+      }
+
+      .detail-short {
+        font-size: 0.79rem;
+      }
+
+      .detail-divider {
+        margin: 10px 0;
+      }
+
+      .detail-description {
+        font-size: 0.76rem;
+        margin-bottom: 12px;
+      }
+
+      .detail-metrics {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .metric-box {
+        padding: 7px 9px;
+      }
+
+      .controls-dock {
+        bottom: calc(10px + var(--safe-bottom));
+        max-width: calc(100vw - 20px);
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 5px;
+        gap: 4px;
+      }
+
+      .controls-dock::-webkit-scrollbar {
+        display: none;
+      }
+
+      .dock-btn {
+        padding: 8px 11px;
+        min-height: 36px;
+        font-size: 0.72rem;
+        gap: 5px;
+      }
+
+      .globe-tooltip {
+        max-width: 210px;
+        padding: 8px 11px;
+      }
+    }
+  </style>
 </head>
 <body>
   <!-- Full-Viewport WebGL Stage -->
@@ -27,9 +1018,9 @@
 
   <!-- Loading Veil (fades out smoothly once globe initializes) -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
-    <div class="loader-ring"></div>
-    <p class="loader-title">Initializing Orbital Telemetry</p>
-    <p id="loader-subtitle" class="loader-subtitle">Synthesizing planetary shaders &amp; surface maps…</p>
+    <div id="loader-ring" class="loader-ring"></div>
+    <p id="loader-title" class="loader-title">Initializing Orbital Telemetry</p>
+    <p id="loader-subtitle" class="loader-subtitle">Loading 3D planetary engine…</p>
   </div>
 
   <!-- Top Header Bar -->
@@ -79,15 +1070,11 @@
       </div>
     </div>
 
-    <div id="locations-list" class="locations-list" role="listbox" aria-label="World destinations">
-      <!-- Populated dynamically from locations.js -->
-    </div>
+    <div id="locations-list" class="locations-list" role="listbox" aria-label="World destinations"></div>
   </aside>
 
-  <!-- Mobile Quick-Select Strip (touch-friendly horizontal chips on mobile) -->
-  <nav id="mobile-chips" class="mobile-chips" aria-label="Quick location selector">
-    <!-- Populated dynamically -->
-  </nav>
+  <!-- Mobile Quick-Select Strip -->
+  <nav id="mobile-chips" class="mobile-chips" aria-label="Quick location selector"></nav>
 
   <!-- Right Side Panel / Overlay: Selected Marker Details -->
   <section id="detail-panel" class="detail-panel glass-panel is-hidden" aria-live="polite" aria-label="Selected Location Details">
@@ -219,6 +1206,1839 @@
     </button>
   </footer>
 
-  <script type="module" src="./js/main.js"></script>
+  <!-- Self-Contained Application Script (works both via direct file:// double-click and http:// server) -->
+  <script type="module">
+    const loadingScreen = document.getElementById('loading-screen');
+    const loaderTitle = document.getElementById('loader-title');
+    const loaderSubtitle = document.getElementById('loader-subtitle');
+    const loaderRing = document.getElementById('loader-ring');
+
+    async function loadEngineModules() {
+      try {
+        const [
+          THREE,
+          { OrbitControls },
+          { EffectComposer },
+          { RenderPass },
+          { UnrealBloomPass },
+          { OutputPass }
+        ] = await Promise.all([
+          import('three'),
+          import('three/addons/controls/OrbitControls.js'),
+          import('three/addons/postprocessing/EffectComposer.js'),
+          import('three/addons/postprocessing/RenderPass.js'),
+          import('three/addons/postprocessing/UnrealBloomPass.js'),
+          import('three/addons/postprocessing/OutputPass.js')
+        ]);
+        return { THREE, OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass };
+      } catch (primaryErr) {
+        // Fallback CDN with pre-bundled bare specifiers if jsDelivr or importmap is unavailable
+        const ESM = 'https://esm.sh/three@0.169.0';
+        const [
+          THREE,
+          { OrbitControls },
+          { EffectComposer },
+          { RenderPass },
+          { UnrealBloomPass },
+          { OutputPass }
+        ] = await Promise.all([
+          import(ESM),
+          import(`${ESM}/examples/jsm/controls/OrbitControls.js?deps=three@0.169.0`),
+          import(`${ESM}/examples/jsm/postprocessing/EffectComposer.js?deps=three@0.169.0`),
+          import(`${ESM}/examples/jsm/postprocessing/RenderPass.js?deps=three@0.169.0`),
+          import(`${ESM}/examples/jsm/postprocessing/UnrealBloomPass.js?deps=three@0.169.0`),
+          import(`${ESM}/examples/jsm/postprocessing/OutputPass.js?deps=three@0.169.0`)
+        ]);
+        return { THREE, OrbitControls, EffectComposer, RenderPass, UnrealBloomPass, OutputPass };
+      }
+    }
+
+    // --- Featured Global Locations ---
+    const FEATURED_LOCATIONS = [
+      {
+        id: 'tokyo',
+        name: 'Tokyo',
+        country: 'Japan',
+        category: 'Metropolis',
+        lat: 35.6762,
+        lng: 139.6503,
+        utcOffset: 9,
+        elevation: '40 m',
+        highlight: 'Tokyo Bay & Shibuya',
+        color: '#38bdf8',
+        shortDesc: 'Luminous Pacific megacity blending serene lantern shrines with futuristic skylines.',
+        description:
+          'Anchored along the curve of Tokyo Bay on Honshu Island, Greater Tokyo forms the largest urban illumination cluster on Earth—visible from low Earth orbit as a radiant web of rail corridors, coastal ports, and neon districts.'
+      },
+      {
+        id: 'reykjavik',
+        name: 'Reykjavik',
+        country: 'Iceland',
+        category: 'Horizon',
+        lat: 64.1466,
+        lng: -21.9426,
+        utcOffset: 0,
+        elevation: '15 m',
+        highlight: 'Aurora Oval · 64°N',
+        color: '#34d399',
+        shortDesc: 'World’s northernmost sovereign capital powered by geothermal rifts beneath aurora skies.',
+        description:
+          'Sitting on the Mid-Atlantic tectonic boundary just south of the Arctic Circle, Reykjavik pairs volcanic basalt peninsulas and steaming geothermal lagoons with front-row views of the geomagnetic aurora borealis.'
+      },
+      {
+        id: 'paris',
+        name: 'Paris',
+        country: 'France',
+        category: 'Metropolis',
+        lat: 48.8566,
+        lng: 2.3522,
+        utcOffset: 1,
+        elevation: '35 m',
+        highlight: 'Seine Basin',
+        color: '#fbbf24',
+        shortDesc: 'The City of Light—radial Haussmann boulevards converging along the winding Seine.',
+        description:
+          'From orbit at night, Paris reveals an iconic spiderweb of golden avenues radiating outward from the Arc de Triomphe and Île de la Cité across the fertile sedimentary basin of northern France.'
+      },
+      {
+        id: 'giza',
+        name: 'Giza & Cairo',
+        country: 'Egypt',
+        category: 'Wonder',
+        lat: 29.9792,
+        lng: 31.1342,
+        utcOffset: 2,
+        elevation: '68 m',
+        highlight: 'Nile Delta Apex',
+        color: '#f59e0b',
+        shortDesc: 'Ancient limestone pyramids standing where the emerald Nile opens into its desert delta.',
+        description:
+          'Few sights from space rival the Nile River at night: a ribbon of brilliant gold snaking through the pitch-dark Sahara before blossoming into a lotus-shaped delta right beside the 4,500-year-old Pyramids of Giza.'
+      },
+      {
+        id: 'new-york',
+        name: 'New York City',
+        country: 'United States',
+        category: 'Metropolis',
+        lat: 40.7128,
+        lng: -74.006,
+        utcOffset: -5,
+        elevation: '10 m',
+        highlight: 'Hudson Estuary',
+        color: '#60a5fa',
+        shortDesc: 'Towering island archipelago anchoring the bright Northeast Atlantic corridor.',
+        description:
+          'Framed by the Hudson estuary and Long Island Sound, Manhattan’s rectilinear street grid and dense skyscrapers form the glowing centerpiece of North America’s BosWash megalopolis.'
+      },
+      {
+        id: 'grand-canyon',
+        name: 'Grand Canyon',
+        country: 'United States',
+        category: 'Wonder',
+        lat: 36.1069,
+        lng: -112.1129,
+        utcOffset: -7,
+        elevation: '2,100 m',
+        highlight: 'Colorado Plateau',
+        color: '#fb923c',
+        shortDesc: 'Mile-deep crimson gorge carved across the Colorado Plateau over six million years.',
+        description:
+          'Visible from orbital altitude as a dramatic dendritic scar across northern Arizona, the Grand Canyon exposes nearly two billion years of layered geological history in terracotta cliffs and mesas.'
+      },
+      {
+        id: 'machu-picchu',
+        name: 'Machu Picchu',
+        country: 'Peru',
+        category: 'Wonder',
+        lat: -13.1631,
+        lng: -72.545,
+        utcOffset: -5,
+        elevation: '2,430 m',
+        highlight: 'Eastern Andes',
+        color: '#a78bfa',
+        shortDesc: '15th-century Incan granite citadel perched high where the Andes meet Amazon cloud forest.',
+        description:
+          'Cradled above the hairpin bend of the Urubamba River between snow-dusted Andean peaks and misty tropical valleys, Machu Picchu aligns its astronomical stone temples directly with solstice sunrises.'
+      },
+      {
+        id: 'rio',
+        name: 'Rio de Janeiro',
+        country: 'Brazil',
+        category: 'Horizon',
+        lat: -22.9068,
+        lng: -43.1729,
+        utcOffset: -3,
+        elevation: '11 m',
+        highlight: 'Guanabara Bay',
+        color: '#2dd4bf',
+        shortDesc: 'Granite monoliths, Atlantic surf crescents, and lush rainforest embracing Guanabara Bay.',
+        description:
+          'Sculpted between Sugarloaf Mountain, Corcovado’s granite peak, and sweeping white-sand Atlantic beaches, Rio presents one of Earth’s most dramatic coastal topographies.'
+      },
+      {
+        id: 'cape-town',
+        name: 'Cape Town',
+        country: 'South Africa',
+        category: 'Horizon',
+        lat: -33.9249,
+        lng: 18.4241,
+        utcOffset: 2,
+        elevation: '25 m',
+        highlight: 'Table Mountain',
+        color: '#f472b6',
+        shortDesc: 'Flat-topped sandstone amphitheater overlooking the meeting of two great ocean currents.',
+        description:
+          'Guarded by sheer 1,000-meter cliffs of Table Mountain and the rugged Cape Peninsula, Cape Town marks the southwestern tip of Africa where cold Benguela waters mingle with warm Agulhas eddies.'
+      },
+      {
+        id: 'taj-mahal',
+        name: 'Agra & Taj Mahal',
+        country: 'India',
+        category: 'Wonder',
+        lat: 27.1751,
+        lng: 78.0421,
+        utcOffset: 5.5,
+        elevation: '171 m',
+        highlight: 'Yamuna Plains',
+        color: '#fcd34d',
+        shortDesc: 'Ivory-white marble mausoleum gleaming on the Indo-Gangetic plain south of the Himalayas.',
+        description:
+          'Set on the southern bank of the Yamuna River across the densely illuminated northern Indian plains, the Taj Mahal’s translucent Makrana marble shifts from rose dawn hues to silver under moonlight.'
+      },
+      {
+        id: 'singapore',
+        name: 'Singapore',
+        country: 'Singapore',
+        category: 'Metropolis',
+        lat: 1.3521,
+        lng: 103.8198,
+        utcOffset: 8,
+        elevation: '15 m',
+        highlight: 'Equatorial Strait · 1°N',
+        color: '#22d3ee',
+        shortDesc: 'Biophilic equatorial island city-state at the crossroads of global maritime trade.',
+        description:
+          'Just 85 miles north of the Equator at the tip of the Malay Peninsula, Singapore glows day and night with vertical sky-gardens, solar supertrees, and hundreds of vessels anchored across the Singapore Strait.'
+      },
+      {
+        id: 'sydney',
+        name: 'Sydney',
+        country: 'Australia',
+        category: 'Horizon',
+        lat: -33.8688,
+        lng: 151.2093,
+        utcOffset: 10,
+        elevation: '19 m',
+        highlight: 'Port Jackson',
+        color: '#818cf8',
+        shortDesc: 'Sun-drenched drowned-valley harbor crowned by sculptural white sails on the Tasman Sea.',
+        description:
+          'Built around one of the world’s deepest natural ria harbors, Sydney stretches from golden Tasman surf beaches inland toward the eucalyptus-hazed sandstone cliffs of the Blue Mountains.'
+      }
+    ];
+
+    function formatCoordinates(lat, lng) {
+      const latDir = lat >= 0 ? 'N' : 'S';
+      const lngDir = lng >= 0 ? 'E' : 'W';
+      return `${Math.abs(lat).toFixed(2)}° ${latDir}, ${Math.abs(lng).toFixed(2)}° ${lngDir}`;
+    }
+
+    function formatLocalTime(utcOffset) {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const local = new Date(utcMs + utcOffset * 3600000);
+      const hh = String(local.getHours()).padStart(2, '0');
+      const mm = String(local.getMinutes()).padStart(2, '0');
+      const sign = utcOffset >= 0 ? '+' : '-';
+      const absOff = Math.abs(utcOffset);
+      const offHours = Math.floor(absOff);
+      const offMins = Math.round((absOff - offHours) * 60);
+      const offsetLabel = offMins > 0 ? `UTC${sign}${offHours}:${String(offMins).padStart(2, '0')}` : `UTC${sign}${offHours}`;
+      return `${hh}:${mm} ${offsetLabel}`;
+    }
+
+    // --- Continental Fallback & High-Res Texture Pipeline ---
+    const PLANET_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/textures/planets';
+    const GLOBE_CDN = 'https://cdn.jsdelivr.net/npm/three-globe@2.31.1/example/img';
+
+    const CONTINENT_POLYGONS = [
+      [[-168, 65], [-140, 70], [-110, 73], [-80, 70], [-62, 58], [-55, 48], [-70, 42], [-81, 25], [-97, 26], [-90, 18], [-79, 9], [-85, 11], [-105, 20], [-117, 32], [-124, 48], [-145, 60]],
+      [[-52, 60], [-42, 60], [-20, 70], [-18, 81], [-55, 82], [-70, 76]],
+      [[-79, 9], [-62, 10], [-50, 0], [-35, -6], [-39, -18], [-48, -28], [-65, -42], [-68, -54], [-75, -50], [-71, -30], [-70, -18], [-81, -5]],
+      [[-10, 36], [-9, 43], [-4, 48], [5, 53], [10, 58], [18, 69], [32, 70], [45, 66], [55, 60], [42, 45], [28, 41], [23, 37], [15, 38], [3, 42], [-5, 36]],
+      [[-6, 50], [2, 51], [-2, 58], [-7, 57]],
+      [[-17, 15], [-13, 28], [-5, 35], [10, 37], [32, 31], [43, 12], [51, 11], [40, -10], [35, -24], [27, -33], [18, -34], [12, -17], [9, 4], [-8, 5]],
+      [[44, -25], [47, -25], [50, -13], [46, -15]],
+      [[32, 31], [36, 37], [42, 42], [55, 60], [75, 72], [115, 73], [140, 70], [170, 66], [160, 55], [142, 50], [132, 42], [122, 38], [121, 23], [108, 16], [104, 1], [98, 16], [88, 22], [78, 8], [68, 23], [58, 25], [55, 22], [44, 13], [35, 28]],
+      [[130, 31], [136, 34], [141, 41], [145, 44], [140, 43], [135, 36]],
+      [[96, 5], [106, -6], [116, -8], [120, -2], [116, 6], [109, 2]],
+      [[132, -3], [148, -8], [150, -6], [141, -2]],
+      [[114, -22], [115, -34], [131, -32], [138, -35], [147, -38], [153, -28], [145, -15], [142, -11], [136, -12], [129, -14], [122, -18]],
+      [[166, -46], [174, -41], [178, -37], [172, -43]],
+      [[-180, -89], [-180, -72], [-120, -73], [-62, -64], [-55, -74], [0, -70], [70, -68], [140, -66], [170, -72], [180, -75], [180, -89]]
+    ];
+
+    const NIGHT_CLUSTERS = [
+      [-74, 40.7, 9, 1.0], [-87.6, 41.8, 8, 0.85], [-118.2, 34, 7, 0.9], [-122.4, 37.7, 6, 0.8],
+      [-79.4, 43.6, 6, 0.75], [-99.1, 19.4, 6, 0.85], [-46.6, -23.5, 7, 0.9], [-43.2, -22.9, 6, 0.85],
+      [-58.4, -34.6, 6, 0.8], [-0.1, 51.5, 8, 0.95], [2.35, 48.85, 9, 1.0], [12.5, 41.9, 7, 0.85],
+      [8.7, 50.1, 9, 0.9], [-3.7, 40.4, 6, 0.8], [37.6, 55.7, 8, 0.9], [31.2, 30.0, 7, 0.95],
+      [55.3, 25.2, 6, 0.9], [72.8, 19.0, 8, 0.95], [77.2, 28.6, 10, 1.0], [88.3, 22.5, 8, 0.85],
+      [103.8, 1.35, 5, 0.9], [100.5, 13.7, 6, 0.85], [114.1, 22.3, 8, 0.95], [121.5, 31.2, 10, 1.0],
+      [116.4, 39.9, 9, 0.95], [127.0, 37.5, 7, 0.95], [139.7, 35.7, 9, 1.0], [135.5, 34.7, 7, 0.9],
+      [151.2, -33.8, 5, 0.8], [144.9, -37.8, 5, 0.75], [18.4, -33.9, 4, 0.7], [28.0, -26.2, 5, 0.75]
+    ];
+
+    function lngLatToCanvas(lng, lat, width, height) {
+      return [((lng + 180) / 360) * width, ((90 - lat) / 180) * height];
+    }
+
+    function createProceduralFallbacks(THREE, maxAnisotropy) {
+      const W = 1024;
+      const H = 512;
+
+      const dayCanvas = document.createElement('canvas');
+      dayCanvas.width = W;
+      dayCanvas.height = H;
+      const dCtx = dayCanvas.getContext('2d');
+
+      const oceanGrad = dCtx.createLinearGradient(0, 0, 0, H);
+      oceanGrad.addColorStop(0.0, '#dce8f2');
+      oceanGrad.addColorStop(0.07, '#0d2b4e');
+      oceanGrad.addColorStop(0.5, '#061c38');
+      oceanGrad.addColorStop(0.92, '#0d2b4e');
+      oceanGrad.addColorStop(1.0, '#e6eef5');
+      dCtx.fillStyle = oceanGrad;
+      dCtx.fillRect(0, 0, W, H);
+
+      const specCanvas = document.createElement('canvas');
+      specCanvas.width = W;
+      specCanvas.height = H;
+      const sCtx = specCanvas.getContext('2d');
+      sCtx.fillStyle = '#d8d8d8';
+      sCtx.fillRect(0, 0, W, H);
+
+      const landGrad = dCtx.createLinearGradient(0, 0, 0, H);
+      landGrad.addColorStop(0.0, '#eef4f8');
+      landGrad.addColorStop(0.14, '#496348');
+      landGrad.addColorStop(0.28, '#3f6a3e');
+      landGrad.addColorStop(0.37, '#9c8658');
+      landGrad.addColorStop(0.5, '#2b592d');
+      landGrad.addColorStop(0.65, '#6b7847');
+      landGrad.addColorStop(0.86, '#56644f');
+      landGrad.addColorStop(0.92, '#eef4f8');
+      landGrad.addColorStop(1.0, '#f4f8fb');
+
+      dCtx.save();
+      dCtx.fillStyle = landGrad;
+      dCtx.strokeStyle = 'rgba(26, 78, 110, 0.55)';
+      dCtx.lineWidth = 2.0;
+      sCtx.fillStyle = '#080808';
+
+      for (const poly of CONTINENT_POLYGONS) {
+        dCtx.beginPath();
+        sCtx.beginPath();
+        poly.forEach(([lng, lat], idx) => {
+          const [x, y] = lngLatToCanvas(lng, lat, W, H);
+          if (idx === 0) {
+            dCtx.moveTo(x, y);
+            sCtx.moveTo(x, y);
+          } else {
+            dCtx.lineTo(x, y);
+            sCtx.lineTo(x, y);
+          }
+        });
+        dCtx.closePath();
+        dCtx.fill();
+        dCtx.stroke();
+        sCtx.closePath();
+        sCtx.fill();
+      }
+      dCtx.restore();
+
+      const nightCanvas = document.createElement('canvas');
+      nightCanvas.width = W;
+      nightCanvas.height = H;
+      const nCtx = nightCanvas.getContext('2d');
+      nCtx.fillStyle = '#000000';
+      nCtx.fillRect(0, 0, W, H);
+
+      for (const [lng, lat, rad, intensity] of NIGHT_CLUSTERS) {
+        const [cx, cy] = lngLatToCanvas(lng, lat, W, H);
+        const r = rad * 2.2;
+        const g = nCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, `rgba(255, 224, 150, ${intensity})`);
+        g.addColorStop(0.35, `rgba(255, 180, 75, ${intensity * 0.55})`);
+        g.addColorStop(1, 'rgba(255, 140, 30, 0)');
+        nCtx.fillStyle = g;
+        nCtx.beginPath();
+        nCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        nCtx.fill();
+      }
+
+      const normCanvas = document.createElement('canvas');
+      normCanvas.width = 64;
+      normCanvas.height = 32;
+      const nmCtx = normCanvas.getContext('2d');
+      nmCtx.fillStyle = 'rgb(128, 128, 255)';
+      nmCtx.fillRect(0, 0, 64, 32);
+
+      const cloudCanvas = document.createElement('canvas');
+      cloudCanvas.width = W;
+      cloudCanvas.height = H;
+      const cCtx = cloudCanvas.getContext('2d');
+      cCtx.clearRect(0, 0, W, H);
+      for (let i = 0; i < 160; i++) {
+        const x = ((i * 173.3) % 1) * W;
+        const latBand = Math.sin(i * 12.9898) * 0.78;
+        const y = (0.5 + latBand * 0.42) * H;
+        const rx = 25 + ((i * 39.7) % 75);
+        const ry = 6 + ((i * 17.1) % 16);
+        const grad = cCtx.createRadialGradient(x, y, 0, x, y, rx);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.34)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        cCtx.save();
+        cCtx.translate(x, y);
+        cCtx.scale(1, ry / rx);
+        cCtx.fillStyle = grad;
+        cCtx.beginPath();
+        cCtx.arc(0, 0, rx, 0, Math.PI * 2);
+        cCtx.fill();
+        cCtx.restore();
+      }
+
+      const configure = (tex, isSRGB) => {
+        tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.anisotropy = maxAnisotropy;
+        tex.needsUpdate = true;
+        return tex;
+      };
+
+      return {
+        dayMap: configure(new THREE.CanvasTexture(dayCanvas), true),
+        nightMap: configure(new THREE.CanvasTexture(nightCanvas), true),
+        specularMap: configure(new THREE.CanvasTexture(specCanvas), false),
+        normalMap: configure(new THREE.CanvasTexture(normCanvas), false),
+        cloudsMap: configure(new THREE.CanvasTexture(cloudCanvas), false)
+      };
+    }
+
+    function loadWithFallback(THREE, loader, urls, isSRGB, maxAnisotropy) {
+      return new Promise((resolve) => {
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= urls.length) {
+            resolve(null);
+            return;
+          }
+          const url = urls[idx++];
+          loader.load(
+            url,
+            (tex) => {
+              tex.colorSpace = isSRGB ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+              tex.wrapS = THREE.RepeatWrapping;
+              tex.wrapT = THREE.ClampToEdgeWrapping;
+              tex.anisotropy = maxAnisotropy;
+              resolve(tex);
+            },
+            undefined,
+            () => tryNext()
+          );
+        };
+        tryNext();
+      });
+    }
+
+    function loadEarthTextures(THREE, renderer, onHighResReady) {
+      const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+      const fallbacks = createProceduralFallbacks(THREE, maxAnisotropy);
+
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin('anonymous');
+
+      Promise.all([
+        loadWithFallback(THREE, loader, [`${GLOBE_CDN}/earth-blue-marble.jpg`, `${PLANET_CDN}/earth_atmos_2048.jpg`], true, maxAnisotropy),
+        loadWithFallback(THREE, loader, [`${PLANET_CDN}/earth_lights_2048.png`, `${GLOBE_CDN}/earth-night.jpg`], true, maxAnisotropy),
+        loadWithFallback(THREE, loader, [`${PLANET_CDN}/earth_specular_2048.jpg`, `${GLOBE_CDN}/earth-water.png`], false, maxAnisotropy),
+        loadWithFallback(THREE, loader, [`${PLANET_CDN}/earth_normal_2048.jpg`], false, maxAnisotropy),
+        loadWithFallback(THREE, loader, [`${PLANET_CDN}/earth_clouds_1024.png`], false, maxAnisotropy)
+      ]).then(([day, night, spec, normal, clouds]) => {
+        onHighResReady({
+          dayMap: day || fallbacks.dayMap,
+          nightMap: night || fallbacks.nightMap,
+          specularMap: spec || fallbacks.specularMap,
+          normalMap: normal || fallbacks.normalMap,
+          cloudsMap: clouds || fallbacks.cloudsMap
+        });
+      });
+
+      return fallbacks;
+    }
+
+    // --- Custom Planetary Shaders ---
+    function createEarthMaterial(THREE, textures, sunDirection) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uDayMap: { value: textures.dayMap },
+          uNightMap: { value: textures.nightMap },
+          uSpecularMap: { value: textures.specularMap },
+          uNormalMap: { value: textures.normalMap },
+          uSunDirection: { value: sunDirection.clone().normalize() },
+          uCityLights: { value: 1.0 },
+          uNormalScale: { value: 0.85 }
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vTangent;
+          varying vec3 vBitangent;
+          varying vec3 vWorldPosition;
+
+          void main() {
+            vUv = uv;
+            mat3 normalMat = mat3(modelMatrix);
+            vec3 objNormal = normalize(normal);
+            // Singularity-free analytical spherical tangent frame aligned with equirectangular UVs
+            vec3 rawEast = cross(vec3(0.0, 1.0, 0.0), objNormal);
+            vec3 objTangent = length(rawEast) > 0.001 ? normalize(rawEast) : vec3(1.0, 0.0, 0.0);
+            vec3 objBitangent = normalize(cross(objNormal, objTangent));
+
+            vNormal = normalize(normalMat * objNormal);
+            vTangent = normalize(normalMat * objTangent);
+            vBitangent = normalize(normalMat * objBitangent);
+
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = worldPos.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uDayMap;
+          uniform sampler2D uNightMap;
+          uniform sampler2D uSpecularMap;
+          uniform sampler2D uNormalMap;
+          uniform vec3 uSunDirection;
+          uniform float uCityLights;
+          uniform float uNormalScale;
+
+          varying vec2 vUv;
+          varying vec3 vNormal;
+          varying vec3 vTangent;
+          varying vec3 vBitangent;
+          varying vec3 vWorldPosition;
+
+          void main() {
+            vec3 geoNormal = normalize(vNormal);
+            vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+            vec3 sunDir = normalize(uSunDirection);
+
+            vec3 mapN = texture2D(uNormalMap, vUv).xyz * 2.0 - 1.0;
+            mapN.xy *= uNormalScale;
+            vec3 N = normalize(vTangent * mapN.x + vBitangent * mapN.y + geoNormal * mapN.z);
+
+            float sunDot = dot(geoNormal, sunDir);
+            float dayFactor = smoothstep(-0.18, 0.26, sunDot);
+            float detailNdotL = max(dot(N, sunDir), 0.0);
+
+            vec3 dayAlbedo = texture2D(uDayMap, vUv).rgb;
+            float waterMask = texture2D(uSpecularMap, vUv).r;
+
+            vec3 oceanTint = mix(dayAlbedo, dayAlbedo * vec3(0.88, 1.02, 1.18), waterMask * 0.45);
+            vec3 dayColor = oceanTint * (0.14 + 0.72 * pow(max(detailNdotL, 0.0001), 0.88));
+
+            vec3 halfVec = normalize(sunDir + viewDir + vec3(0.0001));
+            float spec = pow(max(dot(N, halfVec), 0.0001), 48.0) * waterMask * smoothstep(-0.04, 0.25, sunDot);
+            dayColor += vec3(0.38, 0.50, 0.64) * spec * 0.52;
+
+            vec3 nightAmbient = oceanTint * vec3(0.065, 0.105, 0.185) + vec3(0.006, 0.011, 0.024);
+            vec3 color = mix(nightAmbient, dayColor, dayFactor);
+
+            float twilightBand = exp(-pow((sunDot + 0.02) * 6.2, 2.0));
+            color += vec3(0.45, 0.19, 0.06) * twilightBand * 0.22 * (0.4 + 0.6 * detailNdotL);
+
+            float nightMask = 1.0 - smoothstep(-0.20, 0.07, sunDot);
+            vec3 rawLights = max(texture2D(uNightMap, vUv).rgb, vec3(0.0));
+            float lum = dot(rawLights, vec3(0.299, 0.587, 0.114));
+            vec3 warmCity = rawLights * pow(max(rawLights, vec3(0.0001)), vec3(0.18)) * vec3(1.32, 0.88, 0.42);
+            warmCity += vec3(0.55, 0.36, 0.12) * smoothstep(0.55, 0.98, lum);
+            color += warmCity * nightMask * uCityLights * (1.0 - waterMask * 0.55);
+
+            float fresnelBase = clamp(1.0 - max(dot(geoNormal, viewDir), 0.0), 0.0001, 1.0);
+            float fresnel = pow(fresnelBase, 3.3);
+            float sunRim = smoothstep(-0.45, 0.55, sunDot);
+            vec3 atmosphereTint = mix(vec3(0.05, 0.13, 0.30), vec3(0.22, 0.56, 0.96), sunRim);
+            color += atmosphereTint * fresnel * 0.44;
+
+            gl_FragColor = vec4(max(color, vec3(0.0)), 1.0);
+          }
+        `
+      });
+    }
+
+    function createCloudsMaterial(THREE, cloudsMap, sunDirection) {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uCloudsMap: { value: cloudsMap },
+          uSunDirection: { value: sunDirection.clone().normalize() },
+          uOpacity: { value: 0.44 }
+        },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          varying vec3 vNormal;
+
+          void main() {
+            vUv = uv;
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform sampler2D uCloudsMap;
+          uniform vec3 uSunDirection;
+          uniform float uOpacity;
+
+          varying vec2 vUv;
+          varying vec3 vNormal;
+
+          void main() {
+            vec4 tex = texture2D(uCloudsMap, vUv);
+            float density = max(tex.r, tex.a) * (tex.a > 0.01 ? tex.a : 1.0);
+            if (density < 0.015) discard;
+
+            vec3 N = normalize(vNormal);
+            float sunDot = dot(N, normalize(uSunDirection));
+            float day = smoothstep(-0.22, 0.28, sunDot);
+            float sunset = exp(-pow((sunDot + 0.03) * 5.8, 2.0));
+
+            vec3 dayCloud = vec3(0.84, 0.90, 0.96);
+            vec3 nightCloud = vec3(0.05, 0.08, 0.15);
+            vec3 sunsetCloud = vec3(0.85, 0.45, 0.22);
+
+            vec3 col = mix(nightCloud, dayCloud, day) + sunsetCloud * sunset * 0.32;
+            float alpha = density * uOpacity * mix(0.22, 1.0, day);
+
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+    }
+
+    function createAtmosphereMaterial(THREE, sunDirection) {
+      return new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uSunDirection: { value: sunDirection.clone().normalize() },
+          uIntensity: { value: 0.72 }
+        },
+        vertexShader: /* glsl */ `
+          varying vec3 vNormal;
+          varying vec3 vWorldPosition;
+
+          void main() {
+            vNormal = normalize(mat3(modelMatrix) * normal);
+            vec4 worldPos = modelMatrix * vec4(position, 1.0);
+            vWorldPosition = worldPos.xyz;
+            gl_Position = projectionMatrix * viewMatrix * worldPos;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform vec3 uSunDirection;
+          uniform float uIntensity;
+
+          varying vec3 vNormal;
+          varying vec3 vWorldPosition;
+
+          void main() {
+            vec3 N = normalize(vNormal);
+            vec3 viewDir = normalize(cameraPosition - vWorldPosition);
+            float rim = clamp(-dot(N, viewDir) * 1.68, 0.0, 1.0);
+            float falloff = pow(max(rim, 0.0001), 2.8) * step(0.001, rim);
+
+            float sunFactor = smoothstep(-0.55, 0.65, dot(N, normalize(uSunDirection)));
+            vec3 dayGlow = vec3(0.18, 0.54, 0.98);
+            vec3 nightGlow = vec3(0.04, 0.11, 0.28);
+            vec3 haloColor = mix(nightGlow, dayGlow, sunFactor);
+
+            gl_FragColor = vec4(haloColor * falloff * uIntensity, falloff * uIntensity);
+          }
+        `
+      });
+    }
+
+    function createStarfield(THREE, count = 2400) {
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(count * 3);
+      const colors = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      const phases = new Float32Array(count);
+
+      const palette = [
+        new THREE.Color('#dbeafe'),
+        new THREE.Color('#f8fafc'),
+        new THREE.Color('#fef3c7'),
+        new THREE.Color('#bae6fd')
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const u = Math.random();
+        const v = Math.random();
+        const theta = 2 * Math.PI * u;
+        const phi = Math.acos(2 * v - 1);
+        const radius = 52 + Math.random() * 68;
+
+        positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = radius * Math.cos(phi);
+        positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+
+        const baseCol = palette[Math.floor(Math.random() * palette.length)];
+        const brightness = 0.28 + Math.pow(Math.random(), 2.2) * 0.55;
+        colors[i * 3] = baseCol.r * brightness;
+        colors[i * 3 + 1] = baseCol.g * brightness;
+        colors[i * 3 + 2] = baseCol.b * brightness;
+
+        sizes[i] = 0.9 + Math.pow(Math.random(), 3.0) * 2.4;
+        phases[i] = Math.random() * Math.PI * 2;
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+      geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+      geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1));
+
+      const material = new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+        },
+        vertexShader: /* glsl */ `
+          attribute float aSize;
+          attribute float aPhase;
+          attribute vec3 aColor;
+
+          uniform float uTime;
+          uniform float uPixelRatio;
+
+          varying vec3 vColor;
+          varying float vTwinkle;
+
+          void main() {
+            vColor = aColor;
+            vTwinkle = 0.78 + 0.22 * sin(uTime * 1.3 + aPhase);
+            vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = aSize * uPixelRatio * (55.0 / -mvPosition.z);
+            gl_Position = projectionMatrix * mvPosition;
+          }
+        `,
+        fragmentShader: /* glsl */ `
+          varying vec3 vColor;
+          varying float vTwinkle;
+
+          void main() {
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            float alpha = smoothstep(0.5, 0.08, d);
+            gl_FragColor = vec4(vColor * vTwinkle, alpha);
+          }
+        `
+      });
+
+      return new THREE.Points(geometry, material);
+    }
+
+    // --- 3D Glowing Location Markers & Geodesic Arcs ---
+    const DEG2RAD = Math.PI / 180;
+
+    function latLngToVector3(THREE, lat, lng, radius) {
+      const phi = (90 - lat) * DEG2RAD;
+      const theta = (lng + 180) * DEG2RAD;
+      return new THREE.Vector3(
+        -radius * Math.sin(phi) * Math.cos(theta),
+        radius * Math.cos(phi),
+        radius * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    function createGlowSpriteTexture(THREE) {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+      grad.addColorStop(0.22, 'rgba(255, 255, 255, 0.65)');
+      grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.16)');
+      grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createMarkersSystem(THREE, locations, globeRadius) {
+      const UP_AXIS = new THREE.Vector3(0, 1, 0);
+      const group = new THREE.Group();
+      const hitTargets = [];
+      const markerEntries = new Map();
+      const glowTexture = createGlowSpriteTexture(THREE);
+
+      const baseDiscGeo = new THREE.CircleGeometry(globeRadius * 0.011, 24);
+      baseDiscGeo.rotateX(-Math.PI / 2);
+
+      const pulseRingGeo = new THREE.RingGeometry(globeRadius * 0.014, globeRadius * 0.021, 36);
+      pulseRingGeo.rotateX(-Math.PI / 2);
+
+      const stemHeight = globeRadius * 0.055;
+      const stemGeo = new THREE.CylinderGeometry(globeRadius * 0.0022, globeRadius * 0.0008, stemHeight, 8);
+      stemGeo.translate(0, stemHeight * 0.5, 0);
+
+      const coreGeo = new THREE.SphereGeometry(globeRadius * 0.0135, 20, 20);
+      const hitGeo = new THREE.SphereGeometry(globeRadius * 0.068, 12, 12);
+
+      locations.forEach((loc, index) => {
+        const surfacePos = latLngToVector3(THREE, loc.lat, loc.lng, globeRadius * 1.003);
+        const normal = surfacePos.clone().normalize();
+
+        const anchor = new THREE.Group();
+        anchor.position.copy(surfacePos);
+        anchor.quaternion.setFromUnitVectors(UP_AXIS, normal);
+
+        const baseColor = new THREE.Color(loc.color);
+
+        const padMat = new THREE.MeshBasicMaterial({
+          color: baseColor.clone().multiplyScalar(1.5),
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false
+        });
+        const padMesh = new THREE.Mesh(baseDiscGeo, padMat);
+        padMesh.position.y = 0.002;
+        anchor.add(padMesh);
+
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: baseColor.clone().multiplyScalar(1.8),
+          transparent: true,
+          opacity: 0.75,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const ringMesh = new THREE.Mesh(pulseRingGeo, ringMat);
+        ringMesh.position.y = 0.003;
+        anchor.add(ringMesh);
+
+        const ring2Mat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color('#ffffff').lerp(baseColor, 0.5).multiplyScalar(2.0),
+          transparent: true,
+          opacity: 0.0,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const ring2Mesh = new THREE.Mesh(pulseRingGeo, ring2Mat);
+        ring2Mesh.position.y = 0.004;
+        anchor.add(ring2Mesh);
+
+        const stemMat = new THREE.MeshBasicMaterial({
+          color: baseColor.clone().multiplyScalar(1.4),
+          transparent: true,
+          opacity: 0.65,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const stemMesh = new THREE.Mesh(stemGeo, stemMat);
+        anchor.add(stemMesh);
+
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: baseColor.clone().lerp(new THREE.Color('#ffffff'), 0.28).multiplyScalar(2.15)
+        });
+        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+        coreMesh.position.y = stemHeight;
+        anchor.add(coreMesh);
+
+        const spriteMat = new THREE.SpriteMaterial({
+          map: glowTexture,
+          color: baseColor,
+          transparent: true,
+          opacity: 0.62,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const haloSprite = new THREE.Sprite(spriteMat);
+        haloSprite.position.y = stemHeight;
+        const baseHaloScale = globeRadius * 0.095;
+        haloSprite.scale.set(baseHaloScale, baseHaloScale, 1);
+        anchor.add(haloSprite);
+
+        const hitMat = new THREE.MeshBasicMaterial({
+          transparent: true,
+          opacity: 0.0,
+          depthWrite: false
+        });
+        const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+        hitMesh.position.y = stemHeight * 0.65;
+        hitMesh.userData = { locationId: loc.id, location: loc };
+        anchor.add(hitMesh);
+        hitTargets.push(hitMesh);
+
+        group.add(anchor);
+
+        markerEntries.set(loc.id, {
+          location: loc,
+          anchor,
+          normal,
+          surfacePos,
+          baseColor,
+          stemHeight,
+          baseHaloScale,
+          ringMesh,
+          ringMat,
+          ring2Mesh,
+          ring2Mat,
+          stemMesh,
+          stemMat,
+          coreMesh,
+          coreMat,
+          haloSprite,
+          spriteMat,
+          phase: index * 0.72,
+          emphasis: 0
+        });
+      });
+
+      let activeArcMesh = null;
+      let arcProgress = 1;
+      const whiteCol = new THREE.Color('#ffffff');
+
+      function showConnectionArc(fromLoc, toLoc) {
+        if (activeArcMesh) {
+          group.remove(activeArcMesh);
+          activeArcMesh.geometry.dispose();
+          activeArcMesh.material.dispose();
+          activeArcMesh = null;
+        }
+        if (!fromLoc || !toLoc || fromLoc.id === toLoc.id) return;
+
+        const start = latLngToVector3(THREE, fromLoc.lat, fromLoc.lng, globeRadius * 1.006);
+        const end = latLngToVector3(THREE, toLoc.lat, toLoc.lng, globeRadius * 1.006);
+        const angle = start.angleTo(end);
+        if (angle < 0.02) return;
+
+        const segments = 72;
+        const points = [];
+        const peakLift = globeRadius * (0.06 + 0.24 * (angle / Math.PI));
+
+        const unitStart = start.clone().normalize();
+        const unitEnd = end.clone().normalize();
+        const q = new THREE.Quaternion();
+        const axis = new THREE.Vector3().crossVectors(unitStart, unitEnd);
+        if (axis.lengthSq() < 1e-6) {
+          axis.set(0, 1, 0);
+        } else {
+          axis.normalize();
+        }
+
+        for (let i = 0; i <= segments; i++) {
+          const t = i / segments;
+          q.setFromAxisAngle(axis, angle * t);
+          const dir = unitStart.clone().applyQuaternion(q);
+          const altitude = globeRadius * 1.006 + Math.sin(Math.PI * t) * peakLift;
+          points.push(dir.multiplyScalar(altitude));
+        }
+
+        const curve = new THREE.CatmullRomCurve3(points);
+        const tubeGeo = new THREE.TubeGeometry(curve, segments, globeRadius * 0.0026, 6, false);
+        const arcColor = new THREE.Color(toLoc.color).lerp(whiteCol, 0.35).multiplyScalar(1.9);
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: arcColor,
+          transparent: true,
+          opacity: 0.75,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        activeArcMesh = new THREE.Mesh(tubeGeo, tubeMat);
+        tubeGeo.setDrawRange(0, 0);
+        arcProgress = 0;
+        group.add(activeArcMesh);
+      }
+
+      function clearConnectionArc() {
+        if (activeArcMesh) {
+          group.remove(activeArcMesh);
+          activeArcMesh.geometry.dispose();
+          activeArcMesh.material.dispose();
+          activeArcMesh = null;
+        }
+      }
+
+      function update(elapsedTime, deltaTime, hoveredId, selectedId) {
+        for (const [id, entry] of markerEntries.entries()) {
+          const isSelected = id === selectedId;
+          const isHovered = id === hoveredId;
+          const targetEmphasis = isSelected ? 1.0 : isHovered ? 0.6 : 0.0;
+          entry.emphasis += (targetEmphasis - entry.emphasis) * Math.min(1, deltaTime * 10);
+          const e = entry.emphasis;
+
+          const waveSpeed = isSelected ? 1.55 : 0.85;
+          const cycle = ((elapsedTime * waveSpeed + entry.phase) % 1 + 1) % 1;
+          const ringScale = 1.0 + cycle * (1.55 + e * 1.45);
+          entry.ringMesh.scale.set(ringScale, 1, ringScale);
+          entry.ringMat.opacity = (1.0 - cycle) * (0.58 + e * 0.36);
+
+          if (e > 0.02) {
+            const cycle2 = ((elapsedTime * waveSpeed + entry.phase + 0.5) % 1 + 1) % 1;
+            const ring2Scale = 1.0 + cycle2 * (2.1 + e * 1.2);
+            entry.ring2Mesh.scale.set(ring2Scale, 1, ring2Scale);
+            entry.ring2Mat.opacity = (1.0 - cycle2) * 0.75 * e;
+          } else {
+            entry.ring2Mat.opacity = 0;
+          }
+
+          const stemScaleY = 1.0 + e * 0.52;
+          entry.stemMesh.scale.set(1 + e * 0.35, stemScaleY, 1 + e * 0.35);
+          entry.stemMat.opacity = 0.62 + e * 0.34;
+
+          const orbY = entry.stemHeight * stemScaleY;
+          entry.coreMesh.position.y = orbY;
+          const orbPulse = 1.0 + 0.08 * Math.sin(elapsedTime * 3.2 + entry.phase);
+          entry.coreMesh.scale.setScalar((1.0 + e * 0.42) * orbPulse);
+
+          const hdrBoost = 2.05 + e * 1.35;
+          entry.coreMat.color.copy(entry.baseColor).lerp(whiteCol, 0.25 + e * 0.35).multiplyScalar(hdrBoost);
+
+          entry.haloSprite.position.y = orbY;
+          const spriteSize = entry.baseHaloScale * (1.0 + e * 0.65) * orbPulse;
+          entry.haloSprite.scale.set(spriteSize, spriteSize, 1);
+          entry.spriteMat.opacity = 0.55 + e * 0.35;
+        }
+
+        if (activeArcMesh && arcProgress < 1) {
+          arcProgress = Math.min(1, arcProgress + deltaTime * 1.45);
+          const eased = 1 - Math.pow(1 - arcProgress, 3);
+          const totalIndices = activeArcMesh.geometry.index.count;
+          const visibleCount = Math.floor((totalIndices * eased) / 3) * 3;
+          activeArcMesh.geometry.setDrawRange(0, visibleCount);
+        }
+      }
+
+      function getMarkerTipWorldPosition(locationId, targetVec) {
+        const entry = markerEntries.get(locationId);
+        if (!entry) return null;
+        entry.coreMesh.getWorldPosition(targetVec);
+        return targetVec;
+      }
+
+      function getMarkerEntry(locationId) {
+        return markerEntries.get(locationId) || null;
+      }
+
+      return {
+        group,
+        hitTargets,
+        update,
+        showConnectionArc,
+        clearConnectionArc,
+        getMarkerTipWorldPosition,
+        getMarkerEntry
+      };
+    }
+
+    // --- Boot Application ---
+    async function bootstrap() {
+      const {
+        THREE,
+        OrbitControls,
+        EffectComposer,
+        RenderPass,
+        UnrealBloomPass,
+        OutputPass
+      } = await loadEngineModules();
+
+      const GLOBE_RADIUS = 2.0;
+      const AUTO_ROTATE_SPEED_RAD = 0.085;
+      const IDLE_RESUME_MS = 2200;
+
+      const canvasContainer = document.getElementById('canvas-container');
+      const statusDot = document.getElementById('status-dot');
+      const statusText = document.getElementById('status-text');
+      const locationsPanel = document.getElementById('locations-panel');
+      const locationsListEl = document.getElementById('locations-list');
+      const locationsCountEl = document.getElementById('locations-count');
+      const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+      const mobileChipsEl = document.getElementById('mobile-chips');
+      const btnToggleDrawer = document.getElementById('btn-toggle-drawer');
+
+      const detailPanel = document.getElementById('detail-panel');
+      const detailCategory = document.getElementById('detail-category');
+      const detailCountry = document.getElementById('detail-country');
+      const detailName = document.getElementById('detail-name');
+      const detailShort = document.getElementById('detail-short');
+      const detailDescription = document.getElementById('detail-description');
+      const detailCoords = document.getElementById('detail-coords');
+      const detailTime = document.getElementById('detail-time');
+      const detailElevation = document.getElementById('detail-elevation');
+      const detailHighlight = document.getElementById('detail-highlight');
+      const btnCloseDetail = document.getElementById('btn-close-detail');
+      const btnPrevLoc = document.getElementById('btn-prev-loc');
+      const btnNextLoc = document.getElementById('btn-next-loc');
+      const btnZoomToggle = document.getElementById('btn-zoom-toggle');
+      const zoomToggleLabel = document.getElementById('zoom-toggle-label');
+
+      const tooltipEl = document.getElementById('globe-tooltip');
+      const tooltipDot = document.getElementById('tooltip-dot');
+      const tooltipCountry = document.getElementById('tooltip-country');
+      const tooltipName = document.getElementById('tooltip-name');
+      const tooltipDesc = document.getElementById('tooltip-desc');
+      const interactionHint = document.getElementById('interaction-hint');
+
+      const btnAutoRotate = document.getElementById('btn-autorotate');
+      const btnCityLights = document.getElementById('btn-citylights');
+      const btnSunMode = document.getElementById('btn-sunmode');
+      const sunModeLabel = document.getElementById('sunmode-label');
+      const btnReset = document.getElementById('btn-reset');
+
+      const state = {
+        autoRotateEnabled: true,
+        cityLightsEnabled: true,
+        cityLightsValue: 1.0,
+        sunModeIndex: 0,
+        activeFilter: 'all',
+        hoveredLocation: null,
+        selectedLocation: null,
+        isCloseZoom: false,
+        isPointerDown: false,
+        lastInteractionTime: -Infinity,
+        currentSpinSpeed: AUTO_ROTATE_SPEED_RAD,
+        mobileDrawerOpen: false
+      };
+
+      const SUN_MODES = [
+        { name: 'Twilight', mode: 'twilight' },
+        { name: 'Night Glow', mode: 'night' },
+        { name: 'Daylight', mode: 'day' }
+      ];
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.04;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      canvasContainer.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#030712');
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 240);
+
+      function getOverviewDistance() {
+        return window.innerWidth <= 768 ? 7.15 : 6.15;
+      }
+
+      function getFocusDistance(closer = false) {
+        if (closer) {
+          return window.innerWidth <= 768 ? 3.35 : 2.98;
+        }
+        return window.innerWidth <= 768 ? 4.35 : 3.78;
+      }
+
+      const initialDir = latLngToVector3(THREE, 22, 14, 1).normalize();
+      camera.position.copy(initialDir).multiplyScalar(getOverviewDistance());
+
+      scene.add(new THREE.AmbientLight('#8bb8ff', 0.45));
+
+      const targetSunDirection = latLngToVector3(THREE, 20, -48, 1).normalize();
+      const currentSunDirection = targetSunDirection.clone();
+
+      const starfield = createStarfield(THREE, 2500);
+      scene.add(starfield);
+
+      const globeGroup = new THREE.Group();
+      scene.add(globeGroup);
+
+      let earthMaterial = null;
+      let cloudsMaterial = null;
+
+      const initialTextures = loadEarthTextures(THREE, renderer, (highRes) => {
+        if (!earthMaterial || !cloudsMaterial) return;
+        earthMaterial.uniforms.uDayMap.value = highRes.dayMap;
+        earthMaterial.uniforms.uNightMap.value = highRes.nightMap;
+        earthMaterial.uniforms.uSpecularMap.value = highRes.specularMap;
+        earthMaterial.uniforms.uNormalMap.value = highRes.normalMap;
+        cloudsMaterial.uniforms.uCloudsMap.value = highRes.cloudsMap;
+        earthMaterial.needsUpdate = true;
+        cloudsMaterial.needsUpdate = true;
+      });
+
+      const earthGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 96, 96);
+      earthMaterial = createEarthMaterial(THREE, initialTextures, currentSunDirection);
+      globeGroup.add(new THREE.Mesh(earthGeo, earthMaterial));
+
+      const cloudsGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.012, 72, 72);
+      cloudsMaterial = createCloudsMaterial(THREE, initialTextures.cloudsMap, currentSunDirection);
+      const cloudsMesh = new THREE.Mesh(cloudsGeo, cloudsMaterial);
+      globeGroup.add(cloudsMesh);
+
+      const atmosphereGeo = new THREE.SphereGeometry(GLOBE_RADIUS * 1.135, 64, 64);
+      const atmosphereMaterial = createAtmosphereMaterial(THREE, currentSunDirection);
+      globeGroup.add(new THREE.Mesh(atmosphereGeo, atmosphereMaterial));
+
+      const markers = createMarkersSystem(THREE, FEATURED_LOCATIONS, GLOBE_RADIUS);
+      globeGroup.add(markers.group);
+
+      // Post-processing with safe fallback if half-float render targets aren't supported
+      let composer = null;
+      let bloomPass = null;
+      try {
+        composer = new EffectComposer(renderer);
+        composer.addPass(new RenderPass(scene, camera));
+        bloomPass = new UnrealBloomPass(
+          new THREE.Vector2(window.innerWidth, window.innerHeight),
+          0.52,
+          0.46,
+          0.86
+        );
+        composer.addPass(bloomPass);
+        composer.addPass(new OutputPass());
+      } catch (ppErr) {
+        composer = null;
+      }
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enablePan = false;
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.rotateSpeed = 0.62;
+      controls.zoomSpeed = 0.78;
+      controls.minDistance = 2.65;
+      controls.maxDistance = 11.5;
+      controls.minPolarAngle = 0.16;
+      controls.maxPolarAngle = Math.PI - 0.16;
+      controls.target.set(0, 0, 0);
+      controls.update();
+
+      function syncControlsSpeedWithZoom() {
+        const dist = camera.position.length();
+        const zoomRatio = THREE.MathUtils.clamp((dist - 2.4) / 4.5, 0.28, 1.0);
+        controls.rotateSpeed = 0.64 * zoomRatio;
+      }
+
+      const flight = {
+        active: false,
+        elapsed: 0,
+        duration: 1.15,
+        startDir: new THREE.Vector3(),
+        targetDir: new THREE.Vector3(),
+        startDist: 6.15,
+        targetDist: 3.78,
+        arcAngle: 0,
+        arcLift: 0
+      };
+
+      function flushControlsInertia() {
+        const prevDamping = controls.enableDamping;
+        controls.enableDamping = false;
+        controls.update();
+        controls.enableDamping = prevDamping;
+      }
+
+      function startCameraFlight(targetUnitDir, targetDistance, durationSec = 1.15) {
+        flushControlsInertia();
+        flight.startDir.copy(camera.position).normalize();
+        flight.targetDir.copy(targetUnitDir).normalize();
+        flight.startDist = camera.position.length();
+        flight.targetDist = targetDistance;
+        flight.arcAngle = flight.startDir.angleTo(flight.targetDir);
+        flight.arcLift = flight.arcAngle > 0.75 ? Math.min(1.35, (flight.arcAngle / Math.PI) * 1.4) : 0;
+        flight.duration = THREE.MathUtils.clamp(durationSec + flight.arcAngle * 0.18, 0.85, 1.65);
+        flight.elapsed = 0;
+        flight.active = true;
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      const _flightAxis = new THREE.Vector3();
+      const _flightQuat = new THREE.Quaternion();
+      const _flightDir = new THREE.Vector3();
+
+      function updateCameraFlight(dt) {
+        if (!flight.active) return;
+        flight.elapsed += dt;
+        const rawT = Math.min(1, flight.elapsed / flight.duration);
+        const t = easeInOutCubic(rawT);
+
+        if (flight.arcAngle < 1e-4) {
+          _flightDir.copy(flight.targetDir);
+        } else {
+          _flightAxis.crossVectors(flight.startDir, flight.targetDir);
+          if (_flightAxis.lengthSq() < 1e-6) {
+            _flightAxis.set(0, 1, 0);
+            if (Math.abs(flight.startDir.y) > 0.9) _flightAxis.set(1, 0, 0);
+            _flightAxis.crossVectors(flight.startDir, _flightAxis).normalize();
+          } else {
+            _flightAxis.normalize();
+          }
+          _flightQuat.setFromAxisAngle(_flightAxis, flight.arcAngle * t);
+          _flightDir.copy(flight.startDir).applyQuaternion(_flightQuat).normalize();
+        }
+
+        const baseDist = THREE.MathUtils.lerp(flight.startDist, flight.targetDist, t);
+        const altitudeBump = Math.sin(Math.PI * t) * flight.arcLift;
+        camera.position.copy(_flightDir).multiplyScalar(baseDist + altitudeBump);
+        controls.update();
+
+        if (rawT >= 1) {
+          flight.active = false;
+        }
+      }
+
+      function computeFramedDirectionForLocation(loc) {
+        const latOffset = window.innerWidth <= 768 ? -9.0 : 0;
+        const framedLat = THREE.MathUtils.clamp(loc.lat + latOffset, -80, 80);
+        return latLngToVector3(THREE, framedLat, loc.lng, 1).normalize();
+      }
+
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2(-999, -999);
+      const pointerDownPos = { x: 0, y: 0, time: 0, moved: false };
+      const _camToMarker = new THREE.Vector3();
+      const _projVec = new THREE.Vector3();
+
+      function dismissHintOnce() {
+        if (interactionHint && !interactionHint.classList.contains('is-faded')) {
+          interactionHint.classList.add('is-faded');
+        }
+      }
+
+      function pickFrontFacingMarker(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(markers.hitTargets, false);
+        if (hits.length === 0) return null;
+
+        for (const hit of hits) {
+          const loc = hit.object.userData.location;
+          const entry = markers.getMarkerEntry(loc.id);
+          if (!entry) continue;
+          _camToMarker.copy(camera.position).sub(entry.surfacePos).normalize();
+          if (entry.normal.dot(_camToMarker) > 0.1) {
+            return loc;
+          }
+        }
+        return null;
+      }
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        state.isPointerDown = true;
+        state.lastInteractionTime = performance.now();
+        flight.active = false;
+        pointerDownPos.x = e.clientX;
+        pointerDownPos.y = e.clientY;
+        pointerDownPos.time = performance.now();
+        pointerDownPos.moved = false;
+        canvasContainer.classList.add('is-dragging');
+        dismissHintOnce();
+        if (state.mobileDrawerOpen) setMobileDrawer(false);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (state.isPointerDown) {
+          const dx = e.clientX - pointerDownPos.x;
+          const dy = e.clientY - pointerDownPos.y;
+          if (dx * dx + dy * dy > 36) pointerDownPos.moved = true;
+          state.lastInteractionTime = performance.now();
+        }
+        if (e.pointerType !== 'touch' && !state.isPointerDown) {
+          if (e.target === renderer.domElement) {
+            const hovered = pickFrontFacingMarker(e.clientX, e.clientY);
+            state.hoveredLocation = hovered;
+            canvasContainer.classList.toggle('is-pointer', Boolean(hovered));
+          } else {
+            state.hoveredLocation = null;
+            canvasContainer.classList.remove('is-pointer');
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!state.isPointerDown) return;
+        state.isPointerDown = false;
+        state.lastInteractionTime = performance.now();
+        canvasContainer.classList.remove('is-dragging');
+
+        const elapsed = performance.now() - pointerDownPos.time;
+        if (!pointerDownPos.moved && elapsed < 420 && e.target === renderer.domElement) {
+          const clickedLoc = pickFrontFacingMarker(e.clientX, e.clientY);
+          if (clickedLoc) {
+            if (state.selectedLocation && state.selectedLocation.id === clickedLoc.id) {
+              toggleCloserZoom();
+            } else {
+              selectLocation(clickedLoc);
+            }
+          }
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        state.isPointerDown = false;
+        canvasContainer.classList.remove('is-dragging');
+      });
+
+      renderer.domElement.addEventListener(
+        'wheel',
+        () => {
+          flight.active = false;
+          state.lastInteractionTime = performance.now();
+          dismissHintOnce();
+        },
+        { passive: true }
+      );
+
+      function getFilteredLocations() {
+        if (state.activeFilter === 'all') return FEATURED_LOCATIONS;
+        return FEATURED_LOCATIONS.filter((loc) => loc.category === state.activeFilter);
+      }
+
+      function renderLocationsList() {
+        const filtered = getFilteredLocations();
+        locationsCountEl.textContent = String(filtered.length);
+        locationsListEl.innerHTML = '';
+
+        filtered.forEach((loc) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'location-item';
+          btn.dataset.id = loc.id;
+          btn.setAttribute('role', 'option');
+          const isSel = state.selectedLocation?.id === loc.id;
+          btn.classList.toggle('is-selected', isSel);
+          btn.setAttribute('aria-selected', String(isSel));
+          btn.style.setProperty('--item-color', loc.color);
+
+          btn.innerHTML = `
+            <span class="loc-beacon" aria-hidden="true"></span>
+            <span class="loc-content">
+              <span class="loc-top">
+                <span class="loc-name">${loc.name}</span>
+                <span class="loc-country">${loc.country}</span>
+              </span>
+              <span class="loc-summary">${loc.shortDesc}</span>
+            </span>
+          `;
+
+          btn.addEventListener('mouseenter', () => {
+            state.hoveredLocation = loc;
+          });
+          btn.addEventListener('mouseleave', () => {
+            if (state.hoveredLocation?.id === loc.id) state.hoveredLocation = null;
+          });
+          btn.addEventListener('click', () => {
+            selectLocation(loc);
+            if (state.mobileDrawerOpen) setMobileDrawer(false);
+          });
+
+          locationsListEl.appendChild(btn);
+        });
+
+        renderMobileChips();
+      }
+
+      function renderMobileChips() {
+        mobileChipsEl.innerHTML = '';
+        FEATURED_LOCATIONS.forEach((loc) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'mobile-chip';
+          chip.dataset.id = loc.id;
+          chip.classList.toggle('is-selected', state.selectedLocation?.id === loc.id);
+          chip.style.setProperty('--chip-color', loc.color);
+          chip.innerHTML = `
+            <span class="mobile-chip-dot" aria-hidden="true"></span>
+            <span>${loc.name}</span>
+          `;
+          chip.addEventListener('click', () => selectLocation(loc));
+          mobileChipsEl.appendChild(chip);
+        });
+      }
+
+      function syncSelectedHighlightsInDOM() {
+        const selectedId = state.selectedLocation?.id || null;
+        locationsListEl.querySelectorAll('.location-item').forEach((el) => {
+          const active = el.dataset.id === selectedId;
+          el.classList.toggle('is-selected', active);
+          el.setAttribute('aria-selected', String(active));
+          if (active) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        });
+        mobileChipsEl.querySelectorAll('.mobile-chip').forEach((el) => {
+          const active = el.dataset.id === selectedId;
+          el.classList.toggle('is-selected', active);
+          if (active) el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        });
+      }
+
+      function populateDetailPanel(loc) {
+        detailCategory.textContent = loc.category;
+        detailCategory.style.color = loc.color;
+        detailCategory.style.borderColor = `${loc.color}66`;
+        detailCategory.style.backgroundColor = `${loc.color}22`;
+        detailCountry.textContent = loc.country;
+        detailName.textContent = loc.name;
+        detailShort.textContent = loc.shortDesc;
+        detailDescription.textContent = loc.description;
+        detailCoords.textContent = formatCoordinates(loc.lat, loc.lng);
+        detailTime.textContent = formatLocalTime(loc.utcOffset);
+        detailElevation.textContent = loc.elevation;
+        detailHighlight.textContent = loc.highlight;
+        zoomToggleLabel.textContent = state.isCloseZoom ? 'Standard Orbit' : 'Closer Look';
+        detailPanel.classList.remove('is-hidden');
+      }
+
+      function selectLocation(loc, { closer = false } = {}) {
+        const previous = state.selectedLocation;
+        state.selectedLocation = loc;
+        state.isCloseZoom = closer;
+        dismissHintOnce();
+
+        if (previous && previous.id !== loc.id) {
+          markers.showConnectionArc(previous, loc);
+        } else if (!previous) {
+          markers.clearConnectionArc();
+        }
+
+        populateDetailPanel(loc);
+        syncSelectedHighlightsInDOM();
+
+        const targetDir = computeFramedDirectionForLocation(loc);
+        startCameraFlight(targetDir, getFocusDistance(closer), 1.15);
+        updateOrbitStatusBadge();
+      }
+
+      function toggleCloserZoom() {
+        if (!state.selectedLocation) return;
+        state.isCloseZoom = !state.isCloseZoom;
+        zoomToggleLabel.textContent = state.isCloseZoom ? 'Standard Orbit' : 'Closer Look';
+        const targetDir = computeFramedDirectionForLocation(state.selectedLocation);
+        startCameraFlight(targetDir, getFocusDistance(state.isCloseZoom), 0.85);
+      }
+
+      function clearSelectionAndResetView() {
+        const currentDir = camera.position.clone().normalize();
+        state.selectedLocation = null;
+        state.isCloseZoom = false;
+        markers.clearConnectionArc();
+        detailPanel.classList.add('is-hidden');
+        syncSelectedHighlightsInDOM();
+
+        const overviewLat = THREE.MathUtils.clamp(Math.asin(currentDir.y) * (180 / Math.PI), -25, 28);
+        const lng = Math.atan2(-currentDir.z, currentDir.x) * (180 / Math.PI);
+        const overviewDir = latLngToVector3(THREE, overviewLat, lng, 1).normalize();
+        startCameraFlight(overviewDir, getOverviewDistance(), 1.05);
+        updateOrbitStatusBadge();
+      }
+
+      function stepLocation(delta) {
+        const list = FEATURED_LOCATIONS;
+        if (!state.selectedLocation) {
+          selectLocation(list[0]);
+          return;
+        }
+        const idx = list.findIndex((item) => item.id === state.selectedLocation.id);
+        selectLocation(list[(idx + delta + list.length) % list.length]);
+      }
+
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          filterTabs.forEach((t) => {
+            t.classList.remove('is-active');
+            t.setAttribute('aria-selected', 'false');
+          });
+          tab.classList.add('is-active');
+          tab.setAttribute('aria-selected', 'true');
+          state.activeFilter = tab.dataset.filter;
+          renderLocationsList();
+        });
+      });
+
+      function setMobileDrawer(open) {
+        state.mobileDrawerOpen = open;
+        locationsPanel.classList.toggle('is-mobile-open', open);
+        btnToggleDrawer.setAttribute('aria-expanded', String(open));
+      }
+
+      btnToggleDrawer.addEventListener('click', () => setMobileDrawer(!state.mobileDrawerOpen));
+      btnCloseDetail.addEventListener('click', () => clearSelectionAndResetView());
+      btnPrevLoc.addEventListener('click', () => stepLocation(-1));
+      btnNextLoc.addEventListener('click', () => stepLocation(1));
+      btnZoomToggle.addEventListener('click', () => toggleCloserZoom());
+
+      btnAutoRotate.addEventListener('click', () => {
+        state.autoRotateEnabled = !state.autoRotateEnabled;
+        if (state.autoRotateEnabled && state.selectedLocation) {
+          state.selectedLocation = null;
+          state.isCloseZoom = false;
+          markers.clearConnectionArc();
+          detailPanel.classList.add('is-hidden');
+          syncSelectedHighlightsInDOM();
+        }
+        btnAutoRotate.classList.toggle('is-active', state.autoRotateEnabled);
+        btnAutoRotate.setAttribute('aria-pressed', String(state.autoRotateEnabled));
+        updateOrbitStatusBadge();
+      });
+
+      btnCityLights.addEventListener('click', () => {
+        state.cityLightsEnabled = !state.cityLightsEnabled;
+        btnCityLights.classList.toggle('is-active', state.cityLightsEnabled);
+        btnCityLights.setAttribute('aria-pressed', String(state.cityLightsEnabled));
+      });
+
+      btnSunMode.addEventListener('click', () => {
+        state.sunModeIndex = (state.sunModeIndex + 1) % SUN_MODES.length;
+        sunModeLabel.textContent = `Sun: ${SUN_MODES[state.sunModeIndex].name}`;
+        btnSunMode.classList.toggle('is-active', state.sunModeIndex !== 0);
+      });
+
+      btnReset.addEventListener('click', () => {
+        state.autoRotateEnabled = true;
+        btnAutoRotate.classList.add('is-active');
+        btnAutoRotate.setAttribute('aria-pressed', 'true');
+        clearSelectionAndResetView();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.selectedLocation) {
+          clearSelectionAndResetView();
+        } else if (e.key === 'ArrowRight' && state.selectedLocation) {
+          stepLocation(1);
+        } else if (e.key === 'ArrowLeft' && state.selectedLocation) {
+          stepLocation(-1);
+        } else if (e.key === ' ' && document.activeElement === document.body) {
+          e.preventDefault();
+          btnAutoRotate.click();
+        }
+      });
+
+      function isUserRecentlyInteracting(now) {
+        return state.isPointerDown || now - state.lastInteractionTime < IDLE_RESUME_MS;
+      }
+
+      function updateOrbitStatusBadge(now = performance.now()) {
+        statusDot.classList.remove('is-active', 'is-focused');
+        if (state.selectedLocation) {
+          statusDot.classList.add('is-focused');
+          statusText.textContent = `Focused · ${state.selectedLocation.name}`;
+        } else if (!state.autoRotateEnabled) {
+          statusText.textContent = 'Auto-Spin Off';
+        } else if (isUserRecentlyInteracting(now) || state.hoveredLocation) {
+          statusText.textContent = 'Paused · Interacting';
+        } else {
+          statusDot.classList.add('is-active');
+          statusText.textContent = 'Auto-Rotate';
+        }
+      }
+
+      let lastTooltipLocId = null;
+
+      function updateFloatingTooltip() {
+        const isMobile = window.innerWidth <= 768;
+        const activeLoc = state.hoveredLocation || state.selectedLocation;
+
+        if (!activeLoc) {
+          tooltipEl.classList.remove('is-visible');
+          tooltipEl.setAttribute('aria-hidden', 'true');
+          lastTooltipLocId = null;
+          return;
+        }
+
+        const entry = markers.getMarkerEntry(activeLoc.id);
+        if (!entry) return;
+
+        _camToMarker.copy(camera.position).sub(entry.surfacePos).normalize();
+        if (entry.normal.dot(_camToMarker) <= 0.14) {
+          tooltipEl.classList.remove('is-visible');
+          tooltipEl.setAttribute('aria-hidden', 'true');
+          return;
+        }
+
+        const tipWorld = markers.getMarkerTipWorldPosition(activeLoc.id, _projVec);
+        if (!tipWorld) return;
+
+        tipWorld.project(camera);
+        const screenX = (tipWorld.x * 0.5 + 0.5) * window.innerWidth;
+        const screenY = (-tipWorld.y * 0.5 + 0.5) * window.innerHeight;
+
+        const minX = isMobile ? 115 : 135;
+        const minY = isMobile ? 182 : 96;
+        const maxY = isMobile ? window.innerHeight * 0.52 : window.innerHeight - 90;
+        const clampedX = THREE.MathUtils.clamp(screenX, minX, window.innerWidth - minX);
+        const clampedY = THREE.MathUtils.clamp(screenY, minY, Math.max(minY, maxY));
+
+        if (lastTooltipLocId !== activeLoc.id) {
+          tooltipDot.style.backgroundColor = activeLoc.color;
+          tooltipDot.style.boxShadow = `0 0 8px ${activeLoc.color}`;
+          tooltipCountry.textContent = activeLoc.country;
+          tooltipName.textContent = activeLoc.name;
+          tooltipDesc.textContent = activeLoc.shortDesc;
+          lastTooltipLocId = activeLoc.id;
+        }
+
+        const isLocked = state.selectedLocation?.id === activeLoc.id;
+        tooltipEl.classList.toggle('is-locked', isLocked);
+        tooltipEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, calc(-100% - 16px))`;
+        tooltipEl.classList.add('is-visible');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+      }
+
+      const _camRight = new THREE.Vector3();
+      const _camUp = new THREE.Vector3();
+      const _camForward = new THREE.Vector3();
+      const WORLD_UP = new THREE.Vector3(0, 1, 0);
+
+      function updateSunDirection(elapsed, dt) {
+        const mode = SUN_MODES[state.sunModeIndex].mode;
+        const camNorm = camera.position.clone().normalize();
+
+        if (mode === 'twilight') {
+          const sunLng = -42 + Math.sin(elapsed * 0.04) * 18;
+          targetSunDirection.copy(latLngToVector3(THREE, 19, sunLng, 1)).normalize();
+        } else if (mode === 'night') {
+          _camForward.copy(camNorm).negate();
+          _camRight.crossVectors(WORLD_UP, camNorm).normalize();
+          targetSunDirection
+            .copy(_camForward)
+            .multiplyScalar(0.78)
+            .addScaledVector(_camRight, 0.58)
+            .addScaledVector(WORLD_UP, 0.22)
+            .normalize();
+        } else if (mode === 'day') {
+          _camRight.crossVectors(WORLD_UP, camNorm).normalize();
+          _camUp.crossVectors(camNorm, _camRight).normalize();
+          targetSunDirection
+            .copy(camNorm)
+            .multiplyScalar(0.76)
+            .addScaledVector(_camRight, -0.48)
+            .addScaledVector(_camUp, 0.36)
+            .normalize();
+        }
+
+        currentSunDirection.lerp(targetSunDirection, Math.min(1, dt * 3.5)).normalize();
+        earthMaterial.uniforms.uSunDirection.value.copy(currentSunDirection);
+        cloudsMaterial.uniforms.uSunDirection.value.copy(currentSunDirection);
+        atmosphereMaterial.uniforms.uSunDirection.value.copy(currentSunDirection);
+      }
+
+      function handleResize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const pr = Math.min(window.devicePixelRatio || 1, 2);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(pr);
+        renderer.setSize(w, h);
+        if (composer && bloomPass) {
+          composer.setSize(w, h);
+          bloomPass.setSize(w, h);
+        }
+        starfield.material.uniforms.uPixelRatio.value = pr;
+      }
+
+      window.addEventListener('resize', handleResize);
+
+      renderLocationsList();
+
+      const clock = new THREE.Clock();
+      let firstFrameRendered = false;
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+        const now = performance.now();
+
+        const shouldSpin =
+          state.autoRotateEnabled &&
+          !flight.active &&
+          !state.selectedLocation &&
+          !state.hoveredLocation &&
+          !isUserRecentlyInteracting(now);
+
+        const targetSpin = shouldSpin ? AUTO_ROTATE_SPEED_RAD : 0.0;
+        state.currentSpinSpeed += (targetSpin - state.currentSpinSpeed) * Math.min(1, dt * 4.5);
+
+        if (!flight.active && Math.abs(state.currentSpinSpeed) > 0.0002) {
+          const angle = -state.currentSpinSpeed * dt;
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const x = camera.position.x;
+          const z = camera.position.z;
+          camera.position.x = x * cosA - z * sinA;
+          camera.position.z = x * sinA + z * cosA;
+        }
+
+        if (flight.active) {
+          updateCameraFlight(dt);
+        } else {
+          syncControlsSpeedWithZoom();
+          controls.update();
+        }
+
+        cloudsMesh.rotation.y = elapsed * 0.009;
+        starfield.material.uniforms.uTime.value = elapsed;
+
+        const targetLights = state.cityLightsEnabled ? 1.0 : 0.0;
+        state.cityLightsValue += (targetLights - state.cityLightsValue) * Math.min(1, dt * 6.0);
+        earthMaterial.uniforms.uCityLights.value = state.cityLightsValue;
+
+        updateSunDirection(elapsed, dt);
+        markers.update(elapsed, dt, state.hoveredLocation?.id || null, state.selectedLocation?.id || null);
+
+        updateOrbitStatusBadge(now);
+        updateFloatingTooltip();
+
+        if (composer) {
+          composer.render();
+        } else {
+          renderer.render(scene, camera);
+        }
+
+        if (!firstFrameRendered) {
+          firstFrameRendered = true;
+          loadingScreen.classList.add('is-loaded');
+        }
+      }
+
+      animate();
+    }
+
+    bootstrap().catch((err) => {
+      console.error('Globe initialization error:', err);
+      if (loaderRing) loaderRing.style.display = 'none';
+      if (loaderTitle) loaderTitle.textContent = 'Connection Required for 3D Engine';
+      if (loaderSubtitle) {
+        loaderSubtitle.textContent =
+          'Unable to load Three.js from CDN. Please verify internet connectivity and refresh the page.';
+      }
+    });
+  </script>
 </body>
 </html>
