@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Terra 3D — Interactive Orbital Globe</title>
+  <title>Terra 3D — Interactive Orbital Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -11,22 +11,22 @@
   <style>
     :root {
       --bg-space: #030712;
-      --bg-panel: rgba(9, 15, 29, 0.72);
-      --bg-panel-strong: rgba(8, 13, 26, 0.88);
+      --bg-panel: rgba(8, 14, 27, 0.90);
+      --bg-panel-strong: rgba(6, 11, 22, 0.95);
       --bg-item: rgba(255, 255, 255, 0.035);
-      --bg-item-hover: rgba(255, 255, 255, 0.08);
-      --bg-item-active: rgba(56, 189, 248, 0.14);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-active: rgba(56, 189, 248, 0.55);
+      --bg-item-hover: rgba(255, 255, 255, 0.085);
+      --bg-item-active: rgba(56, 189, 248, 0.16);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-active: rgba(56, 189, 248, 0.58);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --accent-cyan: #38bdf8;
       --accent-amber: #fbbf24;
       --accent-emerald: #34d399;
-      --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --shadow-panel: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
       --radius-lg: 18px;
-      --radius-md: 12px;
+      --radius-md: 11px;
       --radius-pill: 999px;
       --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -82,9 +82,7 @@
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background:
-        radial-gradient(circle at 50% 50%, transparent 52%, rgba(2, 6, 18, 0.62) 100%),
-        linear-gradient(180deg, rgba(2, 6, 18, 0.45) 0%, transparent 14%, transparent 86%, rgba(2, 6, 18, 0.55) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(2, 6, 18, 0.52) 100%);
     }
 
     /* Loading Screen */
@@ -99,7 +97,7 @@
       padding: 24px;
       text-align: center;
       background: radial-gradient(circle at 50% 45%, #091428 0%, #030712 72%);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+      transition: opacity 0.4s ease, visibility 0.4s;
     }
 
     .loading-screen.is-loaded {
@@ -109,19 +107,19 @@
     }
 
     .loader-ring {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       border: 2px solid rgba(56, 189, 248, 0.18);
       border-top-color: var(--accent-cyan);
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.28);
-      animation: spin 1s linear infinite;
-      margin-bottom: 18px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
+      animation: spin 0.95s linear infinite;
+      margin-bottom: 16px;
     }
 
     .loader-title {
       font-family: var(--font-display);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -130,7 +128,7 @@
     }
 
     .loader-subtitle {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-secondary);
       max-width: 380px;
       line-height: 1.5;
@@ -142,21 +140,19 @@
       }
     }
 
-    /* Glass Surface */
+    /* High-contrast obsidian panel surface (no live blur readbacks over WebGL) */
     .glass-panel {
-      background: var(--bg-panel);
-      backdrop-filter: blur(20px) saturate(155%);
-      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      background: linear-gradient(180deg, rgba(13, 22, 42, 0.93) 0%, var(--bg-panel) 100%);
       border: 1px solid var(--border-subtle);
-      box-shadow: var(--shadow-glass);
+      box-shadow: var(--shadow-panel);
     }
 
     /* Top Bar */
     .top-bar {
       position: fixed;
-      top: calc(16px + var(--safe-top));
-      left: calc(20px + var(--safe-left));
-      right: calc(20px + var(--safe-right));
+      top: calc(14px + var(--safe-top));
+      left: calc(18px + var(--safe-left));
+      right: calc(18px + var(--safe-right));
       z-index: 15;
       display: flex;
       align-items: center;
@@ -169,22 +165,21 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .brand {
-      padding: 8px 14px 8px 10px;
+      padding: 7px 14px 7px 10px;
       border-radius: var(--radius-pill);
-      background: rgba(8, 14, 28, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--bg-panel-strong);
       border: 1px solid var(--border-subtle);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .brand-mark {
       position: relative;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       display: grid;
       place-items: center;
     }
@@ -195,20 +190,20 @@
       border-radius: 50%;
       border: 1.5px solid rgba(56, 189, 248, 0.55);
       border-right-color: transparent;
-      animation: spin 9s linear infinite;
+      animation: spin 10s linear infinite;
     }
 
     .brand-core {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #bae6fd, #0284c7);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
     }
 
     .brand-title {
       font-family: var(--font-display);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       line-height: 1.1;
@@ -220,7 +215,7 @@
     }
 
     .brand-subtitle {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: var(--text-secondary);
       letter-spacing: 0.03em;
     }
@@ -231,11 +226,10 @@
       gap: 8px;
       padding: 8px 14px;
       border-radius: var(--radius-pill);
-      background: rgba(8, 14, 28, 0.62);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--bg-panel-strong);
       border: 1px solid var(--border-subtle);
-      font-size: 0.76rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 0.75rem;
       font-weight: 500;
       color: var(--text-secondary);
     }
@@ -252,17 +246,11 @@
     .status-dot.is-active {
       background: var(--accent-emerald);
       box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
-      animation: pulseDot 2.2s ease-in-out infinite;
     }
 
     .status-dot.is-focused {
       background: var(--accent-cyan);
       box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.3); opacity: 0.72; }
     }
 
     .icon-pill {
@@ -271,9 +259,7 @@
       gap: 6px;
       padding: 8px 13px;
       border-radius: var(--radius-pill);
-      background: rgba(12, 20, 38, 0.82);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: var(--bg-panel-strong);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -286,29 +272,29 @@
     /* Left Side Panel: Featured Locations */
     .locations-panel {
       position: fixed;
-      top: calc(74px + var(--safe-top));
-      left: calc(20px + var(--safe-left));
-      bottom: calc(84px + var(--safe-bottom));
-      width: 296px;
-      max-height: 640px;
+      top: calc(70px + var(--safe-top));
+      left: calc(18px + var(--safe-left));
+      bottom: calc(82px + var(--safe-bottom));
+      width: 306px;
+      max-height: 680px;
       z-index: 12;
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.3s ease, opacity 0.25s ease;
     }
 
     .panel-header {
-      padding: 16px 16px 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      padding: 14px 14px 11px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.13);
     }
 
     .panel-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .panel-title {
@@ -329,19 +315,49 @@
     }
 
     .panel-caption {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 9px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(2, 6, 18, 0.65);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--border-active);
+      background: rgba(2, 6, 18, 0.85);
     }
 
     .filter-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
       padding: 3px;
-      background: rgba(2, 6, 18, 0.48);
+      background: rgba(2, 6, 18, 0.56);
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.12);
     }
 
     .filter-tab {
@@ -349,12 +365,12 @@
       border: none;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      font-size: 0.71rem;
+      font-size: 0.67rem;
       font-weight: 500;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 7px;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     .filter-tab:hover {
@@ -362,18 +378,18 @@
     }
 
     .filter-tab.is-active {
-      background: rgba(56, 189, 248, 0.18);
+      background: rgba(56, 189, 248, 0.2);
       color: #e0f2fe;
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.36);
     }
 
     .locations-list {
       flex: 1;
       overflow-y: auto;
-      padding: 10px;
+      padding: 9px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
@@ -387,8 +403,15 @@
     }
 
     .locations-list::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.22);
+      background: rgba(148, 163, 184, 0.24);
       border-radius: 99px;
+    }
+
+    .empty-results {
+      padding: 24px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     .location-item {
@@ -397,41 +420,39 @@
       background: var(--bg-item);
       border: 1px solid transparent;
       border-radius: var(--radius-md);
-      padding: 10px 12px;
+      padding: 9px 11px;
       color: var(--text-primary);
       font-family: var(--font-sans);
       cursor: pointer;
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+      gap: 9px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .location-item:hover {
       background: var(--bg-item-hover);
-      border-color: rgba(148, 163, 184, 0.2);
-      transform: translateX(2px);
+      border-color: rgba(148, 163, 184, 0.22);
     }
 
     .location-item.is-selected {
       background: var(--bg-item-active);
       border-color: var(--border-active);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.14);
     }
 
     .loc-beacon {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       margin-top: 5px;
       flex-shrink: 0;
       background: var(--item-color, var(--accent-cyan));
-      box-shadow: 0 0 10px var(--item-color, var(--accent-cyan));
+      box-shadow: 0 0 8px var(--item-color, var(--accent-cyan));
     }
 
     .location-item.is-selected .loc-beacon {
       transform: scale(1.25);
-      box-shadow: 0 0 14px var(--item-color, var(--accent-cyan)), 0 0 4px #ffffff;
+      box-shadow: 0 0 12px var(--item-color, var(--accent-cyan)), 0 0 3px #ffffff;
     }
 
     .loc-content {
@@ -449,7 +470,7 @@
 
     .loc-name {
       font-family: var(--font-display);
-      font-size: 0.87rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
@@ -458,23 +479,23 @@
     }
 
     .loc-country {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: var(--text-muted);
       font-weight: 500;
       flex-shrink: 0;
     }
 
     .loc-summary {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--text-secondary);
-      line-height: 1.35;
+      line-height: 1.32;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    /* Mobile Quick-Select Strip (hidden on desktop) */
+    /* Mobile Quick-Select Strip */
     .mobile-chips {
       display: none;
     }
@@ -482,20 +503,20 @@
     /* Right Side Panel: Selected Location Details */
     .detail-panel {
       position: fixed;
-      top: calc(74px + var(--safe-top));
-      right: calc(20px + var(--safe-right));
-      width: 336px;
+      top: calc(70px + var(--safe-top));
+      right: calc(18px + var(--safe-right));
+      width: 342px;
       z-index: 14;
       border-radius: var(--radius-lg);
-      padding: 20px;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, visibility 0.32s;
+      padding: 19px;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s;
     }
 
     .detail-panel.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translateX(26px) scale(0.98);
+      transform: translateX(22px) scale(0.98);
     }
 
     .detail-top-row {
@@ -509,10 +530,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .category-pill {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -524,7 +546,7 @@
     }
 
     .country-label {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 500;
       color: var(--text-secondary);
     }
@@ -533,23 +555,24 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text-secondary);
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: all 0.2s ease;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .close-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: var(--text-primary);
     }
 
     .detail-name {
       font-family: var(--font-display);
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       line-height: 1.15;
@@ -557,46 +580,64 @@
     }
 
     .detail-short {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 500;
       color: #cbd5e1;
-      line-height: 1.45;
+      line-height: 1.44;
     }
 
     .detail-divider {
       height: 1px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.4), rgba(148, 163, 184, 0.1) 70%, transparent);
-      margin: 14px 0;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.4), rgba(148, 163, 184, 0.12) 70%, transparent);
+      margin: 13px 0;
     }
 
     .detail-description {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-secondary);
-      line-height: 1.58;
-      margin-bottom: 16px;
+      line-height: 1.56;
+      margin-bottom: 13px;
       user-select: text;
       -webkit-user-select: text;
+    }
+
+    .detail-route {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      margin-bottom: 11px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: #bae6fd;
+    }
+
+    .detail-route.is-hidden {
+      display: none;
     }
 
     .detail-metrics {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .metric-box {
-      background: rgba(2, 6, 18, 0.45);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(2, 6, 18, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.13);
       border-radius: 10px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
 
     .metric-label {
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
@@ -604,7 +645,7 @@
 
     .metric-value {
       font-family: var(--font-display);
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       color: var(--text-primary);
     }
@@ -624,32 +665,30 @@
       padding: 0 12px;
       border-radius: 10px;
       font-family: var(--font-sans);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: filter 0.15s ease, background-color 0.15s ease;
     }
 
     .action-btn.primary {
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.88), rgba(37, 99, 235, 0.88));
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(37, 99, 235, 0.92));
       border: 1px solid rgba(125, 211, 252, 0.45);
       color: #ffffff;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
     }
 
     .action-btn.primary:hover {
       filter: brightness(1.1);
-      transform: translateY(-1px);
     }
 
     .action-btn.secondary {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
       color: var(--text-primary);
     }
 
     .action-btn.secondary:hover {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.13);
     }
 
     /* Floating 3D Marker Tooltip */
@@ -662,16 +701,14 @@
       max-width: 248px;
       padding: 10px 13px;
       border-radius: 12px;
-      background: rgba(6, 11, 23, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.18);
+      background: rgba(6, 11, 22, 0.94);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68);
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
-      transform: translate3d(-50%, calc(-100% - 18px), 0) scale(0.95);
-      transition: opacity 0.18s ease, visibility 0.18s ease;
+      transform: translate3d(-50%, calc(-100% - 18px), 0);
+      transition: opacity 0.15s ease, visibility 0.15s ease;
       will-change: transform, opacity;
     }
 
@@ -682,9 +719,9 @@
       bottom: -6px;
       width: 10px;
       height: 10px;
-      background: rgba(6, 11, 23, 0.92);
-      border-right: 1px solid rgba(125, 211, 252, 0.35);
-      border-bottom: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(6, 11, 22, 0.96);
+      border-right: 1px solid rgba(125, 211, 252, 0.38);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.38);
       transform: translateX(-50%) rotate(45deg);
     }
 
@@ -705,7 +742,6 @@
       height: 7px;
       border-radius: 50%;
       background: var(--accent-cyan);
-      box-shadow: 0 0 8px var(--accent-cyan);
     }
 
     .tooltip-country {
@@ -718,23 +754,23 @@
 
     .tooltip-name {
       font-family: var(--font-display);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: #ffffff;
       margin-bottom: 3px;
     }
 
     .tooltip-desc {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: #cbd5e1;
-      line-height: 1.38;
+      line-height: 1.36;
     }
 
     .tooltip-hint {
       margin-top: 6px;
       padding-top: 5px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 0.66rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 0.65rem;
       color: var(--accent-cyan);
       font-weight: 500;
     }
@@ -743,10 +779,10 @@
       display: none;
     }
 
-    /* Subtle Interaction Hint */
+    /* Subtle Onboarding Hint */
     .interaction-hint {
       position: fixed;
-      bottom: calc(76px + var(--safe-bottom));
+      bottom: calc(74px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
@@ -755,13 +791,13 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: var(--radius-pill);
-      background: rgba(6, 11, 24, 0.52);
-      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(6, 11, 24, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       font-size: 0.72rem;
       color: var(--text-secondary);
       pointer-events: none;
       white-space: nowrap;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
 
     .interaction-hint.is-faded {
@@ -776,45 +812,51 @@
     /* Bottom Controls Dock */
     .controls-dock {
       position: fixed;
-      bottom: calc(18px + var(--safe-bottom));
+      bottom: calc(16px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px;
+      gap: 4px;
+      padding: 5px;
       border-radius: var(--radius-pill);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .controls-dock::-webkit-scrollbar {
+      display: none;
     }
 
     .dock-btn {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
-      min-height: 38px;
+      gap: 6px;
+      padding: 8px 12px;
+      min-height: 36px;
       border-radius: var(--radius-pill);
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .dock-btn:hover {
       color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.07);
     }
 
     .dock-btn.is-active {
       color: #e0f2fe;
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.34);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
+      background: rgba(56, 189, 248, 0.17);
+      border-color: rgba(56, 189, 248, 0.36);
     }
 
     button:focus-visible {
@@ -822,20 +864,18 @@
       outline-offset: 2px;
     }
 
-    /* Tablet Adjustments */
-    @media (max-width: 1080px) {
+    @media (max-width: 1120px) {
       .locations-panel {
-        width: 262px;
+        width: 274px;
       }
       .detail-panel {
-        width: 304px;
+        width: 308px;
       }
       .interaction-hint {
         display: none;
       }
     }
 
-    /* Mobile Touch-First Layout */
     @media (max-width: 768px) {
       .top-bar {
         top: calc(10px + var(--safe-top));
@@ -862,10 +902,10 @@
         right: 12px;
         bottom: auto;
         width: auto;
-        max-height: min(62dvh, 440px);
+        max-height: min(64dvh, 460px);
         z-index: 25;
         background: var(--bg-panel-strong);
-        transform: translateY(-16px) scale(0.98);
+        transform: translateY(-14px) scale(0.98);
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
@@ -880,13 +920,13 @@
 
       .mobile-chips {
         position: fixed;
-        top: calc(58px + var(--safe-top));
+        top: calc(56px + var(--safe-top));
         left: 0;
         right: 0;
         z-index: 12;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         padding: 4px 12px 8px;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
@@ -905,19 +945,17 @@
         min-height: 34px;
         padding: 6px 12px;
         border-radius: var(--radius-pill);
-        background: rgba(9, 15, 29, 0.76);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        background: var(--bg-panel-strong);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);
         font-family: var(--font-sans);
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 500;
         cursor: pointer;
       }
 
       .mobile-chip.is-selected {
-        background: rgba(56, 189, 248, 0.22);
+        background: rgba(56, 189, 248, 0.24);
         border-color: var(--border-active);
         color: #ffffff;
       }
@@ -927,14 +965,13 @@
         height: 7px;
         border-radius: 50%;
         background: var(--chip-color, var(--accent-cyan));
-        box-shadow: 0 0 6px var(--chip-color, var(--accent-cyan));
       }
 
       .detail-panel {
         top: auto;
         left: 12px;
         right: 12px;
-        bottom: calc(64px + var(--safe-bottom));
+        bottom: calc(62px + var(--safe-bottom));
         width: auto;
         max-height: 41dvh;
         overflow-y: auto;
@@ -943,30 +980,29 @@
       }
 
       .detail-panel.is-hidden {
-        transform: translateY(24px);
+        transform: translateY(22px);
       }
 
       .detail-name {
-        font-size: 1.22rem;
+        font-size: 1.2rem;
       }
 
       .detail-short {
-        font-size: 0.79rem;
+        font-size: 0.78rem;
       }
 
       .detail-divider {
-        margin: 10px 0;
+        margin: 9px 0;
       }
 
       .detail-description {
-        font-size: 0.76rem;
-        margin-bottom: 12px;
+        font-size: 0.75rem;
+        margin-bottom: 10px;
       }
 
       .detail-metrics {
-        grid-template-columns: repeat(2, 1fr);
         gap: 6px;
-        margin-bottom: 12px;
+        margin-bottom: 11px;
       }
 
       .metric-box {
@@ -975,21 +1011,14 @@
 
       .controls-dock {
         bottom: calc(10px + var(--safe-bottom));
-        max-width: calc(100vw - 20px);
-        overflow-x: auto;
-        scrollbar-width: none;
-        padding: 5px;
-        gap: 4px;
-      }
-
-      .controls-dock::-webkit-scrollbar {
-        display: none;
+        padding: 4px;
+        gap: 3px;
       }
 
       .dock-btn {
-        padding: 8px 11px;
-        min-height: 36px;
-        font-size: 0.72rem;
+        padding: 7px 10px;
+        min-height: 35px;
+        font-size: 0.71rem;
         gap: 5px;
       }
 
@@ -1004,14 +1033,14 @@
   <!-- Full-Viewport WebGL Stage -->
   <div id="canvas-container" aria-label="Interactive 3D Earth Globe"></div>
 
-  <!-- Subtle Radial Vignette Overlay (non-interactive) -->
+  <!-- Subtle Radial Vignette Overlay -->
   <div class="vignette-overlay" aria-hidden="true"></div>
 
-  <!-- Loading Veil (fades out smoothly once globe initializes) -->
+  <!-- Loading Veil (dismisses on Frame 1 before async high-res textures stream in) -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
     <div id="loader-ring" class="loader-ring"></div>
-    <p id="loader-title" class="loader-title">Initializing Orbital Telemetry</p>
-    <p id="loader-subtitle" class="loader-subtitle">Loading 3D engine &amp; Earth textures…</p>
+    <p id="loader-title" class="loader-title">Initializing Orbital Atlas</p>
+    <p id="loader-subtitle" class="loader-subtitle">Launching lightweight 3D globe…</p>
   </div>
 
   <!-- Top Header Bar -->
@@ -1023,7 +1052,7 @@
       </div>
       <div class="brand-copy">
         <h1 class="brand-title">TERRA <span>3D</span></h1>
-        <p class="brand-subtitle">Interactive Planetary Atlas</p>
+        <p class="brand-subtitle">Cohesive Planetary Atlas</p>
       </div>
     </div>
 
@@ -1039,7 +1068,7 @@
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="18" x2="21" y2="18"></line>
         </svg>
-        <span>Locations</span>
+        <span>Atlas</span>
       </button>
     </div>
   </header>
@@ -1048,15 +1077,20 @@
   <aside id="locations-panel" class="locations-panel glass-panel" aria-label="Featured Locations">
     <div class="panel-header">
       <div class="panel-title-row">
-        <h2 class="panel-title">Featured Locations</h2>
-        <span id="locations-count" class="count-badge">12</span>
+        <h2 class="panel-title">World Atlas</h2>
+        <span id="locations-count" class="count-badge">40</span>
       </div>
-      <p class="panel-caption">Select a beacon or drag the globe to explore</p>
+      <p class="panel-caption">40 cities, ancient &amp; natural wonders, and horizons</p>
+
+      <div class="search-wrap">
+        <input id="location-search" class="search-input" type="search" placeholder="Search 40 cities, wonders, nature…" autocomplete="off" aria-label="Search locations" />
+      </div>
 
       <div class="filter-tabs" role="tablist" aria-label="Filter locations by category">
         <button class="filter-tab is-active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
         <button class="filter-tab" type="button" data-filter="Metropolis" role="tab" aria-selected="false">Cities</button>
         <button class="filter-tab" type="button" data-filter="Wonder" role="tab" aria-selected="false">Wonders</button>
+        <button class="filter-tab" type="button" data-filter="Nature" role="tab" aria-selected="false">Nature</button>
         <button class="filter-tab" type="button" data-filter="Horizon" role="tab" aria-selected="false">Horizons</button>
       </div>
     </div>
@@ -1088,6 +1122,8 @@
     <div class="detail-divider"></div>
 
     <p id="detail-description" class="detail-description"></p>
+
+    <div id="detail-route" class="detail-route is-hidden"></div>
 
     <div class="detail-metrics">
       <div class="metric-box">
@@ -1135,7 +1171,7 @@
     </div>
   </section>
 
-  <!-- Floating 3D Projected Marker Tooltip (Hover & Click) -->
+  <!-- Floating 3D Marker Tooltip -->
   <div id="globe-tooltip" class="globe-tooltip" role="tooltip" aria-hidden="true">
     <div class="tooltip-header">
       <span id="tooltip-dot" class="tooltip-dot"></span>
@@ -1152,28 +1188,44 @@
     <span class="hint-sep">•</span>
     <span>Scroll or pinch to zoom</span>
     <span class="hint-sep">•</span>
-    <span>Click a glowing beacon to focus</span>
+    <span>Click any of 40 beacons to focus</span>
   </div>
 
   <!-- Bottom Floating Control Dock -->
   <footer class="controls-dock glass-panel" role="toolbar" aria-label="Globe scene controls">
     <button id="btn-autorotate" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle automatic globe rotation (Space)">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
         <polyline points="21 3 21 8 16 8"></polyline>
       </svg>
       <span>Auto-Spin</span>
     </button>
 
+    <button id="btn-tour" class="dock-btn" type="button" aria-pressed="false" title="Start or pause guided World Tour">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      <span>World Tour</span>
+    </button>
+
     <button id="btn-citylights" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle night-side city lights">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
       </svg>
       <span>City Lights</span>
     </button>
 
-    <button id="btn-sunmode" class="dock-btn" type="button" title="Cycle solar illumination angle (Twilight / Night / Daylight)">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <button id="btn-grid" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle planetary graticule, equator, tropics & polar circles">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+      <span>Grid</span>
+    </button>
+
+    <button id="btn-sunmode" class="dock-btn" type="button" title="Cycle solar illumination angle (Twilight / Night Glow / Daylight)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4"></circle>
         <path d="M12 2v2"></path>
         <path d="M12 20v2"></path>
@@ -1181,25 +1233,29 @@
         <path d="m17.66 17.66 1.41 1.41"></path>
         <path d="M2 12h2"></path>
         <path d="M20 12h2"></path>
-        <path d="m6.34 17.66-1.41 1.41"></path>
-        <path d="m19.07 4.93-1.41 1.41"></path>
       </svg>
       <span id="sunmode-label">Sun: Twilight</span>
     </button>
 
+    <button id="btn-quality" class="dock-btn" type="button" aria-pressed="false" title="Switch between Smooth (1x DPR) and HD Retina rendering">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+      </svg>
+      <span id="quality-label">Perf: Smooth</span>
+    </button>
+
     <button id="btn-reset" class="dock-btn" type="button" title="Reset camera to full orbital view">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="2" y1="12" x2="22" y2="12"></line>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="1 4 1 10 7 10"></polyline>
+        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
       </svg>
       <span>Overview</span>
     </button>
   </footer>
-  <!-- 3D engine + textures are bundled locally (no CDN needed). Classic scripts work via file:// and http:// -->
+
+  <!-- Lightweight engine scripts only; Earth textures load asynchronously after Frame 1 -->
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/OrbitControls.js"></script>
-  <script src="./vendor/earth-textures.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
