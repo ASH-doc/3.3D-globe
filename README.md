@@ -4,6 +4,14 @@ A rotating 3D Earth globe and planetary atlas that runs directly in any modern b
 
 App #3 of **THE 50 Apps**.
 
+## Android APK
+
+A ready-to-install, signed Android package is included directly in the repository: **`Terra-3D-Globe.apk`** (~841 KB, works 100% offline on Android 7.0+ / API 24–35).
+
+- **Install:** Download `Terra-3D-Globe.apk` onto your Android device, tap it to install (allow *Install unknown apps* if prompted), and launch **Terra 3D**.
+- **Native Wrapper Features:** Fullscreen immersive edge-to-edge display, hardware-accelerated WebGL, smooth orientation rotation without reload, smart Android Back button navigation (dismisses open panels before exiting), and automatic WebGL pause when backgrounded to save battery.
+- **Rebuild from Source:** All native Android source files (`AndroidManifest.xml`, `MainActivity.java`, adaptive icons, and `build-apk.sh`) live in `android/`.
+
 ## Controls
 
 | Action | Mouse / Touch | Keyboard |
@@ -24,7 +32,7 @@ App #3 of **THE 50 Apps**.
 
 ## Version history
 
-Each major stage of development is saved as its own commit and tagged (`v1` to `v5`). To browse or download an earlier version on GitHub, click the branch menu, open the **Tags** tab, and choose one.
+Each major stage of development is saved as its own commit and tagged (`v1` to `v6`). To browse or download an earlier version on GitHub, click the branch menu, open the **Tags** tab, and choose one.
 
 | Version | What changed |
 |---------|--------------|
@@ -33,3 +41,4 @@ Each major stage of development is saved as its own commit and tagged (`v1` to `
 | v3 | Consolidated styles, shaders, and globe logic into a single self-contained `gravity/index.html` |
 | v4 | Bundled local Three.js, OrbitControls, and embedded data-URI NASA textures as classic scripts so `gravity/index.html` opens offline and directly via `file://` in Safari without loading hangs |
 | v5 | Expanded to a cohesive 40-landmark Planetary Atlas with search, 5 categories, World Tour, planetary graticule, great-circle flight distances, 4× lighter async-streamed textures, GPU instancing, single-pass optical bloom, and Smooth/HD performance mode |
+| v6 | Native Android APK (`Terra-3D-Globe.apk`) with fullscreen hardware-accelerated WebView, smart Back navigation, custom adaptive orbital icon, and reproducible `android/` build project |
