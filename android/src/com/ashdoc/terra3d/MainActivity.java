@@ -44,6 +44,9 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        if (Build.VERSION.SDK_INT >= 21) {
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        }
 
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
@@ -108,6 +111,10 @@ public class MainActivity extends Activity {
                         + "var p=document.getElementById('locations-panel');"
                         + "if(p&&p.classList.contains('is-mobile-open')){"
                         + "  var b=document.getElementById('btn-toggle-drawer');if(b)b.click();return 'handled';"
+                        + "}"
+                        + "var h=document.getElementById('history-panel');"
+                        + "if(h&&!h.classList.contains('is-hidden')){"
+                        + "  var ch=document.getElementById('btn-close-history');if(ch)ch.click();return 'handled';"
                         + "}"
                         + "var d=document.getElementById('detail-panel');"
                         + "if(d&&!d.classList.contains('is-hidden')){"

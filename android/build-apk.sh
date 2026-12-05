@@ -24,8 +24,8 @@ cp -R "$REPO_DIR/gravity" "$BUILD_DIR/assets/gravity"
   --java "$BUILD_DIR/gen" \
   --min-sdk-version 24 \
   --target-sdk-version 35 \
-  --version-code 6 \
-  --version-name 1.5.0 \
+  --version-code 7 \
+  --version-name 2.0.0 \
   "$BUILD_DIR/res.zip"
 
 "$JDK/bin/javac" -source 11 -target 11 -classpath "$ANDROID_JAR" -d "$BUILD_DIR/classes" \
@@ -53,4 +53,5 @@ JAVA_HOME="$JDK" "$BT/apksigner" sign \
   "$BUILD_DIR/aligned.apk"
 
 JAVA_HOME="$JDK" "$BT/apksigner" verify --verbose "$REPO_DIR/Terra-3D-Globe.apk"
+rm -f "$REPO_DIR/Terra-3D-Globe.apk.idsig"
 echo "Built: $REPO_DIR/Terra-3D-Globe.apk"

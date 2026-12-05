@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Terra 3D — Interactive Orbital Atlas</title>
+  <title>Terra 3D — Google Earth–Style Planetary Atlas &amp; World History</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -11,11 +11,11 @@
   <style>
     :root {
       --bg-space: #030712;
-      --bg-panel: rgba(8, 14, 27, 0.90);
-      --bg-panel-strong: rgba(6, 11, 22, 0.95);
+      --bg-panel: rgba(8, 14, 27, 0.92);
+      --bg-panel-strong: rgba(6, 11, 22, 0.96);
       --bg-item: rgba(255, 255, 255, 0.035);
       --bg-item-hover: rgba(255, 255, 255, 0.085);
-      --bg-item-active: rgba(56, 189, 248, 0.16);
+      --bg-item-active: rgba(56, 189, 248, 0.17);
       --border-subtle: rgba(148, 163, 184, 0.18);
       --border-active: rgba(56, 189, 248, 0.58);
       --text-primary: #f1f5f9;
@@ -24,7 +24,8 @@
       --accent-cyan: #38bdf8;
       --accent-amber: #fbbf24;
       --accent-emerald: #34d399;
-      --shadow-panel: 0 18px 44px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --accent-violet: #a78bfa;
+      --shadow-panel: 0 18px 46px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.09);
       --radius-lg: 18px;
       --radius-md: 11px;
       --radius-pill: 999px;
@@ -82,10 +83,10 @@
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(2, 6, 18, 0.52) 100%);
+      background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(2, 6, 18, 0.48) 100%);
     }
 
-    /* Loading Screen */
+    /* Loading Veil */
     .loading-screen {
       position: fixed;
       inset: 0;
@@ -113,7 +114,7 @@
       border: 2px solid rgba(56, 189, 248, 0.18);
       border-top-color: var(--accent-cyan);
       box-shadow: 0 0 24px rgba(56, 189, 248, 0.28);
-      animation: spin 0.95s linear infinite;
+      animation: spin 0.9s linear infinite;
       margin-bottom: 16px;
     }
 
@@ -135,14 +136,12 @@
     }
 
     @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
+      to { transform: rotate(360deg); }
     }
 
-    /* High-contrast obsidian panel surface (no live blur readbacks over WebGL) */
+    /* Solid/translucent obsidian glass (zero live blur readbacks over WebGL) */
     .glass-panel {
-      background: linear-gradient(180deg, rgba(13, 22, 42, 0.93) 0%, var(--bg-panel) 100%);
+      background: linear-gradient(180deg, rgba(13, 22, 42, 0.95) 0%, var(--bg-panel) 100%);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-panel);
     }
@@ -165,7 +164,7 @@
       pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .brand {
@@ -224,23 +223,28 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: var(--radius-pill);
       background: var(--bg-panel-strong);
       border: 1px solid var(--border-subtle);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 500;
       color: var(--text-secondary);
+      max-width: 310px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-dot {
       width: 7px;
       height: 7px;
+      flex-shrink: 0;
       border-radius: 50%;
       background: var(--accent-amber);
       box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
-      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+      transition: background-color 0.25s ease;
     }
 
     .status-dot.is-active {
@@ -256,37 +260,37 @@
     .icon-pill {
       display: none;
       align-items: center;
-      gap: 6px;
-      padding: 8px 13px;
+      gap: 5px;
+      padding: 7px 12px;
       border-radius: var(--radius-pill);
       background: var(--bg-panel-strong);
       border: 1px solid var(--border-subtle);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 500;
       cursor: pointer;
-      min-height: 38px;
+      min-height: 36px;
     }
 
-    /* Left Side Panel: Featured Locations */
+    /* Left Side Panel: World Atlas (197 Capitals + 20 Wonders) */
     .locations-panel {
       position: fixed;
       top: calc(70px + var(--safe-top));
       left: calc(18px + var(--safe-left));
-      bottom: calc(82px + var(--safe-bottom));
-      width: 306px;
-      max-height: 680px;
+      bottom: calc(80px + var(--safe-bottom));
+      width: 314px;
+      max-height: 720px;
       z-index: 12;
       border-radius: var(--radius-lg);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: transform 0.3s ease, opacity 0.25s ease;
+      transition: transform 0.28s ease, opacity 0.22s ease;
     }
 
     .panel-header {
-      padding: 14px 14px 11px;
+      padding: 13px 13px 10px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.13);
     }
 
@@ -315,14 +319,13 @@
     }
 
     .panel-caption {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       color: var(--text-secondary);
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .search-wrap {
-      position: relative;
-      margin-bottom: 9px;
+      margin-bottom: 8px;
     }
 
     .search-input {
@@ -330,13 +333,12 @@
       height: 34px;
       padding: 0 11px;
       border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      background: rgba(2, 6, 18, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 18, 0.7);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       outline: none;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
       user-select: text;
       -webkit-user-select: text;
     }
@@ -347,17 +349,18 @@
 
     .search-input:focus {
       border-color: var(--border-active);
-      background: rgba(2, 6, 18, 0.85);
+      background: rgba(2, 6, 18, 0.9);
     }
 
     .filter-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 3px;
       padding: 3px;
       background: rgba(2, 6, 18, 0.56);
       border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.12);
+      margin-bottom: 7px;
     }
 
     .filter-tab {
@@ -365,12 +368,11 @@
       border: none;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      font-size: 0.67rem;
+      font-size: 0.69rem;
       font-weight: 500;
-      padding: 6px 2px;
+      padding: 5px 2px;
       border-radius: 7px;
       cursor: pointer;
-      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     .filter-tab:hover {
@@ -383,10 +385,41 @@
       box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.36);
     }
 
+    .region-chips {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+
+    .region-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .region-chip {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+
+    .region-chip.is-active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fef3c7;
+    }
+
     .locations-list {
       flex: 1;
       overflow-y: auto;
-      padding: 9px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 5px;
@@ -394,16 +427,16 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    .locations-list::-webkit-scrollbar {
+    .locations-list::-webkit-scrollbar,
+    .detail-scroll::-webkit-scrollbar,
+    .history-scroll::-webkit-scrollbar {
       width: 5px;
     }
 
-    .locations-list::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .locations-list::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.24);
+    .locations-list::-webkit-scrollbar-thumb,
+    .detail-scroll::-webkit-scrollbar-thumb,
+    .history-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
       border-radius: 99px;
     }
 
@@ -420,14 +453,13 @@
       background: var(--bg-item);
       border: 1px solid transparent;
       border-radius: var(--radius-md);
-      padding: 9px 11px;
+      padding: 8px 10px;
       color: var(--text-primary);
       font-family: var(--font-sans);
       cursor: pointer;
       display: flex;
       align-items: flex-start;
-      gap: 9px;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      gap: 8px;
     }
 
     .location-item:hover {
@@ -447,12 +479,7 @@
       margin-top: 5px;
       flex-shrink: 0;
       background: var(--item-color, var(--accent-cyan));
-      box-shadow: 0 0 8px var(--item-color, var(--accent-cyan));
-    }
-
-    .location-item.is-selected .loc-beacon {
-      transform: scale(1.25);
-      box-shadow: 0 0 12px var(--item-color, var(--accent-cyan)), 0 0 3px #ffffff;
+      box-shadow: 0 0 7px var(--item-color, var(--accent-cyan));
     }
 
     .loc-content {
@@ -465,12 +492,12 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .loc-name {
       font-family: var(--font-display);
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
@@ -479,20 +506,23 @@
     }
 
     .loc-country {
-      font-size: 0.67rem;
+      font-size: 0.66rem;
       color: var(--text-muted);
       font-weight: 500;
       flex-shrink: 0;
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .loc-summary {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       color: var(--text-secondary);
-      line-height: 1.32;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      line-height: 1.3;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Mobile Quick-Select Strip */
@@ -500,19 +530,26 @@
       display: none;
     }
 
-    /* Right Side Panel: Selected Location Details */
-    .detail-panel {
+    /* Right Overlay Panels: Selected Country/Capital Details & Historical Chronicle */
+    .detail-panel,
+    .history-panel {
       position: fixed;
       top: calc(70px + var(--safe-top));
       right: calc(18px + var(--safe-right));
-      width: 342px;
+      bottom: calc(80px + var(--safe-bottom));
+      width: 372px;
+      max-height: 700px;
       z-index: 14;
       border-radius: var(--radius-lg);
-      padding: 19px;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0.25s;
+      padding: 17px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, visibility 0.24s;
     }
 
-    .detail-panel.is-hidden {
+    .detail-panel.is-hidden,
+    .history-panel.is-hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -523,18 +560,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .detail-badges {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .category-pill {
-      font-size: 0.67rem;
+      font-size: 0.65rem;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -547,13 +585,18 @@
 
     .country-label {
       font-size: 0.75rem;
-      font-weight: 500;
-      color: var(--text-secondary);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .region-tag {
+      font-size: 0.68rem;
+      color: var(--text-muted);
     }
 
     .close-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 1px solid rgba(148, 163, 184, 0.2);
       background: rgba(255, 255, 255, 0.05);
@@ -562,7 +605,6 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .close-btn:hover {
@@ -572,58 +614,157 @@
 
     .detail-name {
       font-family: var(--font-display);
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       line-height: 1.15;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
     }
 
     .detail-short {
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: #cbd5e1;
-      line-height: 1.44;
-    }
-
-    .detail-divider {
-      height: 1px;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.4), rgba(148, 163, 184, 0.12) 70%, transparent);
-      margin: 13px 0;
-    }
-
-    .detail-description {
       font-size: 0.79rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+      margin-bottom: 11px;
+      flex-shrink: 0;
+    }
+
+    /* Country Profile Sub-Tabs */
+    .detail-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      background: rgba(2, 6, 18, 0.6);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 11px;
+      flex-shrink: 0;
+    }
+
+    .detail-tab {
+      background: transparent;
+      border: none;
       color: var(--text-secondary);
-      line-height: 1.56;
-      margin-bottom: 13px;
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .detail-tab.is-active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .detail-scroll,
+    .history-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 3px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       user-select: text;
       -webkit-user-select: text;
     }
 
-    .detail-route {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      padding: 7px 10px;
-      margin-bottom: 11px;
-      border-radius: 9px;
-      background: rgba(56, 189, 248, 0.10);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      font-size: 0.73rem;
-      font-weight: 500;
-      color: #bae6fd;
+    .tab-pane {
+      display: none;
     }
 
-    .detail-route.is-hidden {
-      display: none;
+    .tab-pane.is-active {
+      display: block;
+    }
+
+    .detail-description {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.54;
+      margin-bottom: 11px;
+    }
+
+    .info-card {
+      background: rgba(2, 6, 18, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 11px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+
+    .info-card-label {
+      font-family: var(--font-display);
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+    }
+
+    .info-card-label.is-amber {
+      color: var(--accent-amber);
+    }
+
+    .info-card-label.is-emerald {
+      color: var(--accent-emerald);
+    }
+
+    .info-card-label.is-violet {
+      color: var(--accent-violet);
+    }
+
+    .info-card-text {
+      font-size: 0.78rem;
+      color: #dbe6f3;
+      line-height: 1.52;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bullet-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      line-height: 1.4;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+    }
+
+    .bullet-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+      background: var(--accent-amber);
+    }
+
+    .bullet-dot.is-emerald {
+      background: var(--accent-emerald);
+    }
+
+    .bullet-dot.is-violet {
+      background: var(--accent-violet);
     }
 
     .detail-metrics {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 15px;
+      gap: 7px;
+      margin-bottom: 10px;
     }
 
     .metric-box {
@@ -637,7 +778,7 @@
     }
 
     .metric-label {
-      font-size: 0.64rem;
+      font-size: 0.62rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
@@ -645,30 +786,33 @@
 
     .metric-value {
       font-family: var(--font-display);
-      font-size: 0.79rem;
+      font-size: 0.77rem;
       font-weight: 600;
       color: var(--text-primary);
     }
 
     .detail-actions {
       display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 8px;
+      grid-template-columns: auto 1fr 1fr auto;
+      gap: 6px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      flex-shrink: 0;
     }
 
     .action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 38px;
-      padding: 0 12px;
+      gap: 5px;
+      min-height: 36px;
+      padding: 0 10px;
       border-radius: 10px;
       font-family: var(--font-sans);
-      font-size: 0.77rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
-      transition: filter 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
     }
 
     .action-btn.primary {
@@ -677,8 +821,10 @@
       color: #ffffff;
     }
 
-    .action-btn.primary:hover {
-      filter: brightness(1.1);
+    .action-btn.amber {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.9), rgba(180, 83, 9, 0.9));
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      color: #fffbeb;
     }
 
     .action-btn.secondary {
@@ -687,8 +833,227 @@
       color: var(--text-primary);
     }
 
-    .action-btn.secondary:hover {
-      background: rgba(255, 255, 255, 0.13);
+    .action-btn:hover {
+      filter: brightness(1.12);
+    }
+
+    /* Google Maps–Style Historical Connection (A <-> B) Panel */
+    .history-header-title {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #fef3c7;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .route-picker-box {
+      background: rgba(2, 6, 18, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 9px;
+      flex-shrink: 0;
+    }
+
+    .route-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .route-pins {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      width: 14px;
+      flex-shrink: 0;
+    }
+
+    .pin-a {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+    }
+
+    .pin-line {
+      width: 2px;
+      height: 22px;
+      background: linear-gradient(180deg, var(--accent-cyan), var(--accent-amber));
+      opacity: 0.7;
+    }
+
+    .pin-b {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      box-shadow: 0 0 8px var(--accent-amber);
+    }
+
+    .route-selects {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .city-select {
+      width: 100%;
+      height: 33px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .city-select:focus {
+      border-color: var(--accent-amber);
+    }
+
+    .swap-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .swap-btn:hover {
+      background: rgba(251, 191, 36, 0.2);
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .route-tip {
+      margin-top: 7px;
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+    }
+
+    .famous-pairs-strip {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 6px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
+    }
+
+    .famous-pairs-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pair-chip {
+      flex-shrink: 0;
+      padding: 5px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(251, 191, 36, 0.11);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fde68a;
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pair-chip:hover {
+      background: rgba(251, 191, 36, 0.24);
+    }
+
+    .hist-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .hist-era-pill {
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+
+    .hist-dist-pill {
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .hist-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.28;
+      margin-bottom: 8px;
+    }
+
+    .hist-summary {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.54;
+      margin-bottom: 10px;
+    }
+
+    .timeline-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-left: 2px solid rgba(251, 191, 36, 0.35);
+      padding-left: 11px;
+      margin-left: 4px;
+    }
+
+    .timeline-item {
+      position: relative;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      line-height: 1.44;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -16px;
+      top: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+
+    .timeline-year {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: #fcd34d;
+      margin-right: 5px;
     }
 
     /* Floating 3D Marker Tooltip */
@@ -699,16 +1064,16 @@
       z-index: 20;
       width: max-content;
       max-width: 248px;
-      padding: 10px 13px;
+      padding: 9px 12px;
       border-radius: 12px;
-      background: rgba(6, 11, 22, 0.94);
+      background: rgba(6, 11, 22, 0.95);
       border: 1px solid rgba(125, 211, 252, 0.38);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68);
       pointer-events: none;
       opacity: 0;
       visibility: hidden;
-      transform: translate3d(-50%, calc(-100% - 18px), 0);
-      transition: opacity 0.15s ease, visibility 0.15s ease;
+      transform: translate3d(-50%, calc(-100% - 16px), 0);
+      transition: opacity 0.14s ease, visibility 0.14s ease;
       will-change: transform, opacity;
     }
 
@@ -734,7 +1099,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .tooltip-dot {
@@ -745,7 +1110,7 @@
     }
 
     .tooltip-country {
-      font-size: 0.64rem;
+      font-size: 0.63rem;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -754,23 +1119,23 @@
 
     .tooltip-name {
       font-family: var(--font-display);
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #ffffff;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .tooltip-desc {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: #cbd5e1;
-      line-height: 1.36;
+      line-height: 1.35;
     }
 
     .tooltip-hint {
-      margin-top: 6px;
-      padding-top: 5px;
+      margin-top: 5px;
+      padding-top: 4px;
       border-top: 1px solid rgba(148, 163, 184, 0.15);
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       color: var(--accent-cyan);
       font-weight: 500;
     }
@@ -779,10 +1144,10 @@
       display: none;
     }
 
-    /* Subtle Onboarding Hint */
+    /* Onboarding Hint */
     .interaction-hint {
       position: fixed;
-      bottom: calc(74px + var(--safe-bottom));
+      bottom: calc(70px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 10;
@@ -791,9 +1156,9 @@
       gap: 8px;
       padding: 6px 14px;
       border-radius: var(--radius-pill);
-      background: rgba(6, 11, 24, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      font-size: 0.72rem;
+      background: rgba(6, 11, 24, 0.84);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 0.71rem;
       color: var(--text-secondary);
       pointer-events: none;
       white-space: nowrap;
@@ -812,7 +1177,7 @@
     /* Bottom Controls Dock */
     .controls-dock {
       position: fixed;
-      bottom: calc(16px + var(--safe-bottom));
+      bottom: calc(14px + var(--safe-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 15;
@@ -833,19 +1198,18 @@
     .dock-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 12px;
-      min-height: 36px;
+      gap: 5px;
+      padding: 7px 11px;
+      min-height: 35px;
       border-radius: var(--radius-pill);
       border: 1px solid transparent;
       background: transparent;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
-      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .dock-btn:hover {
@@ -859,50 +1223,43 @@
       border-color: rgba(56, 189, 248, 0.36);
     }
 
-    button:focus-visible {
+    .dock-btn.is-amber.is-active {
+      color: #fef3c7;
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
       outline: 2px solid var(--accent-cyan);
       outline-offset: 2px;
     }
 
     @media (max-width: 1120px) {
-      .locations-panel {
-        width: 274px;
-      }
-      .detail-panel {
-        width: 308px;
-      }
-      .interaction-hint {
-        display: none;
-      }
+      .locations-panel { width: 276px; }
+      .detail-panel, .history-panel { width: 326px; }
+      .interaction-hint { display: none; }
     }
 
     @media (max-width: 768px) {
       .top-bar {
         top: calc(10px + var(--safe-top));
-        left: calc(12px + var(--safe-left));
-        right: calc(12px + var(--safe-right));
+        left: calc(10px + var(--safe-left));
+        right: calc(10px + var(--safe-right));
       }
 
-      .brand-subtitle {
-        display: none;
-      }
-
-      .status-pill {
-        padding: 7px 10px;
-        font-size: 0.7rem;
-      }
-
-      .mobile-only {
-        display: inline-flex;
-      }
+      .brand-subtitle { display: none; }
+      .status-pill { display: none; }
+      .mobile-only { display: inline-flex; }
 
       .locations-panel {
-        top: calc(58px + var(--safe-top));
-        left: 12px;
-        right: 12px;
+        top: calc(56px + var(--safe-top));
+        left: 10px;
+        right: 10px;
         bottom: auto;
         width: auto;
-        max-height: min(64dvh, 460px);
+        max-height: min(65dvh, 470px);
         z-index: 25;
         background: var(--bg-panel-strong);
         transform: translateY(-14px) scale(0.98);
@@ -920,36 +1277,34 @@
 
       .mobile-chips {
         position: fixed;
-        top: calc(56px + var(--safe-top));
+        top: calc(54px + var(--safe-top));
         left: 0;
         right: 0;
         z-index: 12;
         display: flex;
         align-items: center;
         gap: 7px;
-        padding: 4px 12px 8px;
+        padding: 4px 10px 8px;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
       }
 
-      .mobile-chips::-webkit-scrollbar {
-        display: none;
-      }
+      .mobile-chips::-webkit-scrollbar { display: none; }
 
       .mobile-chip {
         flex-shrink: 0;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        min-height: 34px;
-        padding: 6px 12px;
+        min-height: 33px;
+        padding: 5px 11px;
         border-radius: var(--radius-pill);
         background: var(--bg-panel-strong);
         border: 1px solid var(--border-subtle);
         color: var(--text-primary);
         font-family: var(--font-sans);
-        font-size: 0.74rem;
+        font-size: 0.73rem;
         font-weight: 500;
         cursor: pointer;
       }
@@ -967,65 +1322,28 @@
         background: var(--chip-color, var(--accent-cyan));
       }
 
-      .detail-panel {
+      .detail-panel,
+      .history-panel {
         top: auto;
-        left: 12px;
-        right: 12px;
-        bottom: calc(62px + var(--safe-bottom));
+        left: 10px;
+        right: 10px;
+        bottom: calc(60px + var(--safe-bottom));
         width: auto;
-        max-height: 41dvh;
-        overflow-y: auto;
-        padding: 14px 15px;
+        max-height: 46dvh;
+        padding: 13px 14px;
         background: var(--bg-panel-strong);
       }
 
-      .detail-panel.is-hidden {
+      .detail-panel.is-hidden,
+      .history-panel.is-hidden {
         transform: translateY(22px);
       }
 
-      .detail-name {
-        font-size: 1.2rem;
-      }
-
-      .detail-short {
-        font-size: 0.78rem;
-      }
-
-      .detail-divider {
-        margin: 9px 0;
-      }
-
-      .detail-description {
-        font-size: 0.75rem;
-        margin-bottom: 10px;
-      }
-
-      .detail-metrics {
-        gap: 6px;
-        margin-bottom: 11px;
-      }
-
-      .metric-box {
-        padding: 7px 9px;
-      }
-
-      .controls-dock {
-        bottom: calc(10px + var(--safe-bottom));
-        padding: 4px;
-        gap: 3px;
-      }
-
-      .dock-btn {
-        padding: 7px 10px;
-        min-height: 35px;
-        font-size: 0.71rem;
-        gap: 5px;
-      }
-
-      .globe-tooltip {
-        max-width: 210px;
-        padding: 8px 11px;
-      }
+      .detail-name { font-size: 1.15rem; }
+      .detail-short { font-size: 0.75rem; margin-bottom: 8px; }
+      .controls-dock { bottom: calc(8px + var(--safe-bottom)); padding: 4px; gap: 3px; }
+      .dock-btn { padding: 7px 9px; min-height: 34px; font-size: 0.7rem; }
+      .globe-tooltip { max-width: 205px; padding: 7px 10px; }
     }
   </style>
 </head>
@@ -1036,11 +1354,11 @@
   <!-- Subtle Radial Vignette Overlay -->
   <div class="vignette-overlay" aria-hidden="true"></div>
 
-  <!-- Loading Veil (dismisses on Frame 1 before async high-res textures stream in) -->
+  <!-- Loading Veil -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
     <div id="loader-ring" class="loader-ring"></div>
-    <p id="loader-title" class="loader-title">Initializing Orbital Atlas</p>
-    <p id="loader-subtitle" class="loader-subtitle">Launching lightweight 3D globe…</p>
+    <p id="loader-title" class="loader-title">Initializing Planetary Atlas</p>
+    <p id="loader-subtitle" class="loader-subtitle">Preparing 197 world capitals, satellite tiles &amp; world history…</p>
   </div>
 
   <!-- Top Header Bar -->
@@ -1052,18 +1370,22 @@
       </div>
       <div class="brand-copy">
         <h1 class="brand-title">TERRA <span>3D</span></h1>
-        <p class="brand-subtitle">Cohesive Planetary Atlas</p>
+        <p class="brand-subtitle">Satellite Atlas &amp; World History</p>
       </div>
     </div>
 
     <div class="top-bar-right">
-      <div id="orbit-status" class="status-pill" title="Rotation status">
+      <div id="orbit-status" class="status-pill" title="Rotation & satellite tile zoom status">
         <span id="status-dot" class="status-dot is-active"></span>
         <span id="status-text">Auto-Rotate</span>
       </div>
 
+      <button id="btn-mobile-history" class="icon-pill mobile-only" type="button">
+        <span>A↔B History</span>
+      </button>
+
       <button id="btn-toggle-drawer" class="icon-pill mobile-only" type="button" aria-expanded="false" aria-controls="locations-panel">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -1073,25 +1395,33 @@
     </div>
   </header>
 
-  <!-- Left Side Panel: Featured Locations -->
-  <aside id="locations-panel" class="locations-panel glass-panel" aria-label="Featured Locations">
+  <!-- Left Side Panel: World Atlas (All 197 Capitals + 20 Wonders) -->
+  <aside id="locations-panel" class="locations-panel glass-panel" aria-label="World Capitals and Wonders">
     <div class="panel-header">
       <div class="panel-title-row">
-        <h2 class="panel-title">World Atlas</h2>
-        <span id="locations-count" class="count-badge">40</span>
+        <h2 class="panel-title">World Capitals &amp; Wonders</h2>
+        <span id="locations-count" class="count-badge">217</span>
       </div>
-      <p class="panel-caption">40 cities, ancient &amp; natural wonders, and horizons</p>
+      <p class="panel-caption">All 197 sovereign capitals + 20 wonders · zoom in for HD tiles</p>
 
       <div class="search-wrap">
-        <input id="location-search" class="search-input" type="search" placeholder="Search 40 cities, wonders, nature…" autocomplete="off" aria-label="Search locations" />
+        <input id="location-search" class="search-input" type="search" placeholder="Search capitals, countries, heroes, museums…" autocomplete="off" aria-label="Search locations" />
       </div>
 
-      <div class="filter-tabs" role="tablist" aria-label="Filter locations by category">
+      <div class="filter-tabs" role="tablist" aria-label="Filter by category">
         <button class="filter-tab is-active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
-        <button class="filter-tab" type="button" data-filter="Metropolis" role="tab" aria-selected="false">Cities</button>
+        <button class="filter-tab" type="button" data-filter="Capital" role="tab" aria-selected="false">Capitals</button>
         <button class="filter-tab" type="button" data-filter="Wonder" role="tab" aria-selected="false">Wonders</button>
         <button class="filter-tab" type="button" data-filter="Nature" role="tab" aria-selected="false">Nature</button>
-        <button class="filter-tab" type="button" data-filter="Horizon" role="tab" aria-selected="false">Horizons</button>
+      </div>
+
+      <div id="region-chips" class="region-chips" role="tablist" aria-label="Filter by continent">
+        <button class="region-chip is-active" type="button" data-region="all">All Regions</button>
+        <button class="region-chip" type="button" data-region="Europe">Europe</button>
+        <button class="region-chip" type="button" data-region="Asia">Asia</button>
+        <button class="region-chip" type="button" data-region="Africa">Africa</button>
+        <button class="region-chip" type="button" data-region="Americas">Americas</button>
+        <button class="region-chip" type="button" data-region="Oceania">Oceania</button>
       </div>
     </div>
 
@@ -1101,73 +1431,157 @@
   <!-- Mobile Quick-Select Strip -->
   <nav id="mobile-chips" class="mobile-chips" aria-label="Quick location selector"></nav>
 
-  <!-- Right Side Panel / Overlay: Selected Marker Details -->
+  <!-- Right Panel 1: Selected Capital / Country Cultural Profile -->
   <section id="detail-panel" class="detail-panel glass-panel is-hidden" aria-live="polite" aria-label="Selected Location Details">
     <div class="detail-top-row">
       <div class="detail-badges">
-        <span id="detail-category" class="category-pill">Metropolis</span>
-        <span id="detail-country" class="country-label">Japan</span>
+        <span id="detail-category" class="category-pill">Capital</span>
+        <span id="detail-country" class="country-label">France</span>
+        <span id="detail-region" class="region-tag">· Europe</span>
       </div>
-      <button id="btn-close-detail" class="close-btn" type="button" aria-label="Close location details and return to overview" title="Close (Esc)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="btn-close-detail" class="close-btn" type="button" aria-label="Close details and return to overview" title="Close (Esc)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
     </div>
 
-    <h2 id="detail-name" class="detail-name">Tokyo</h2>
-    <p id="detail-short" class="detail-short">Neon megacity where centuries-old shrines meet hyper-modern orbital skylines.</p>
+    <h2 id="detail-name" class="detail-name">Paris</h2>
+    <p id="detail-short" class="detail-short"></p>
 
-    <div class="detail-divider"></div>
+    <div class="detail-tabs" role="tablist" aria-label="Country profile sections">
+      <button class="detail-tab is-active" type="button" data-tab="overview" role="tab" aria-selected="true">Culture</button>
+      <button class="detail-tab" type="button" data-tab="heroes" role="tab" aria-selected="false">Heroes</button>
+      <button class="detail-tab" type="button" data-tab="places" role="tab" aria-selected="false">Places &amp; Museums</button>
+    </div>
 
-    <p id="detail-description" class="detail-description"></p>
-
-    <div id="detail-route" class="detail-route is-hidden"></div>
-
-    <div class="detail-metrics">
-      <div class="metric-box">
-        <span class="metric-label">Coordinates</span>
-        <span id="detail-coords" class="metric-value">35.68° N, 139.65° E</span>
+    <div class="detail-scroll">
+      <!-- Tab 1: Overview & Culture -->
+      <div id="tab-overview" class="tab-pane is-active">
+        <p id="detail-description" class="detail-description"></p>
+        <div class="info-card">
+          <div class="info-card-label">Culture &amp; Living Heritage</div>
+          <p id="detail-culture" class="info-card-text"></p>
+        </div>
+        <div class="detail-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Coordinates</span>
+            <span id="detail-coords" class="metric-value"></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Local Time</span>
+            <span id="detail-time" class="metric-value"></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Elevation</span>
+            <span id="detail-elevation" class="metric-value"></span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Signature</span>
+            <span id="detail-highlight" class="metric-value"></span>
+          </div>
+        </div>
       </div>
-      <div class="metric-box">
-        <span class="metric-label">Local Time</span>
-        <span id="detail-time" class="metric-value">10:05 UTC+9</span>
+
+      <!-- Tab 2: National Heroes -->
+      <div id="tab-heroes" class="tab-pane">
+        <div class="info-card">
+          <div class="info-card-label is-amber">National Heroes &amp; Historical Icons</div>
+          <ul id="detail-heroes-list" class="bullet-list"></ul>
+        </div>
       </div>
-      <div class="metric-box">
-        <span class="metric-label">Elevation</span>
-        <span id="detail-elevation" class="metric-value">40 m</span>
-      </div>
-      <div class="metric-box">
-        <span class="metric-label">Signature</span>
-        <span id="detail-highlight" class="metric-value">Tokyo Bay</span>
+
+      <!-- Tab 3: Must-See Places & Top Museums -->
+      <div id="tab-places" class="tab-pane">
+        <div class="info-card">
+          <div class="info-card-label is-emerald">Must-See Places &amp; Landmarks</div>
+          <ul id="detail-mustsee-list" class="bullet-list"></ul>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label is-violet">Flagship Museums &amp; Galleries</div>
+          <ul id="detail-museums-list" class="bullet-list"></ul>
+        </div>
       </div>
     </div>
 
     <div class="detail-actions">
-      <button id="btn-prev-loc" class="action-btn secondary" type="button" title="Previous location (Left Arrow)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-        <span>Prev</span>
+      <button id="btn-prev-loc" class="action-btn secondary" type="button" title="Previous (Left Arrow)">‹</button>
+      <button id="btn-zoom-toggle" class="action-btn primary" type="button" title="Zoom closely into high-res satellite imagery">
+        <span id="zoom-toggle-label">Aerial Zoom</span>
       </button>
+      <button id="btn-open-history-from-detail" class="action-btn amber" type="button" title="Explore shared historical events with another city">
+        <span>History A↔B</span>
+      </button>
+      <button id="btn-next-loc" class="action-btn secondary" type="button" title="Next (Right Arrow)">›</button>
+    </div>
+  </section>
 
-      <button id="btn-zoom-toggle" class="action-btn primary" type="button">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          <line x1="11" y1="8" x2="11" y2="14"></line>
-          <line x1="8" y1="11" x2="14" y2="11"></line>
+  <!-- Right Panel 2: Google Maps–Style Bilateral Historical Events Explorer (A <-> B) -->
+  <section id="history-panel" class="history-panel glass-panel is-hidden" aria-live="polite" aria-label="Historical Events Between Two Cities">
+    <div class="detail-top-row">
+      <div class="history-header-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="19" r="3"></circle>
+          <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+          <circle cx="18" cy="5" r="3"></circle>
         </svg>
-        <span id="zoom-toggle-label">Closer Look</span>
+        <span>Historical Chronicle · A ↔ B</span>
+      </div>
+      <button id="btn-close-history" class="close-btn" type="button" aria-label="Close Historical Chronicle" title="Close (Esc)">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
+    </div>
 
-      <button id="btn-next-loc" class="action-btn secondary" type="button" title="Next location (Right Arrow)">
-        <span>Next</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
+    <!-- Dual Origin/Destination City Picker -->
+    <div class="route-picker-box">
+      <div class="route-row">
+        <div class="route-pins" aria-hidden="true">
+          <span class="pin-a"></span>
+          <span class="pin-line"></span>
+          <span class="pin-b"></span>
+        </div>
+        <div class="route-selects">
+          <select id="hist-select-a" class="city-select" aria-label="Select first city"></select>
+          <select id="hist-select-b" class="city-select" aria-label="Select second city"></select>
+        </div>
+        <button id="btn-hist-swap" class="swap-btn" type="button" title="Swap City A and City B" aria-label="Swap cities">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="route-tip">Click any glowing beacon on the 3D globe to switch Destination B.</p>
+    </div>
+
+    <!-- Quick Famous Historical Pairs -->
+    <div id="famous-pairs-strip" class="famous-pairs-strip" aria-label="Famous historical pairs"></div>
+
+    <!-- Chronicle Content -->
+    <div class="history-scroll">
+      <div class="hist-meta-row">
+        <span id="hist-era" class="hist-era-pill"></span>
+        <span id="hist-badge" class="category-pill"></span>
+        <span id="hist-distance" class="hist-dist-pill"></span>
+      </div>
+      <h3 id="hist-title" class="hist-title"></h3>
+      <p id="hist-summary" class="hist-summary"></p>
+
+      <div class="info-card">
+        <div class="info-card-label is-amber">What Happened Between Their Peoples</div>
+        <p id="hist-peoples" class="info-card-text"></p>
+      </div>
+
+      <div class="info-card">
+        <div class="info-card-label">Key Historical Milestones</div>
+        <ul id="hist-milestones" class="timeline-list"></ul>
+      </div>
     </div>
   </section>
 
@@ -1175,25 +1589,25 @@
   <div id="globe-tooltip" class="globe-tooltip" role="tooltip" aria-hidden="true">
     <div class="tooltip-header">
       <span id="tooltip-dot" class="tooltip-dot"></span>
-      <span id="tooltip-country" class="tooltip-country">JAPAN</span>
+      <span id="tooltip-country" class="tooltip-country">FRANCE</span>
     </div>
-    <div id="tooltip-name" class="tooltip-name">Tokyo</div>
-    <div id="tooltip-desc" class="tooltip-desc">World's largest metropolitan area glowing along the Pacific Ring.</div>
-    <div id="tooltip-hint" class="tooltip-hint">Click marker to focus &amp; zoom</div>
+    <div id="tooltip-name" class="tooltip-name">Paris</div>
+    <div id="tooltip-desc" class="tooltip-desc"></div>
+    <div id="tooltip-hint" class="tooltip-hint">Click to explore culture &amp; HD satellite zoom</div>
   </div>
 
   <!-- Subtle Onboarding Hint -->
   <div id="interaction-hint" class="interaction-hint" aria-hidden="true">
     <span>Drag to spin</span>
     <span class="hint-sep">•</span>
-    <span>Scroll or pinch to zoom</span>
+    <span>Zoom deep for HD satellite tiles</span>
     <span class="hint-sep">•</span>
-    <span>Click any of 40 beacons to focus</span>
+    <span>Open History A↔B to link any two cities</span>
   </div>
 
   <!-- Bottom Floating Control Dock -->
   <footer class="controls-dock glass-panel" role="toolbar" aria-label="Globe scene controls">
-    <button id="btn-autorotate" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle automatic globe rotation (Space)">
+    <button id="btn-autorotate" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle auto-rotation (Space)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
         <polyline points="21 3 21 8 16 8"></polyline>
@@ -1201,11 +1615,23 @@
       <span>Auto-Spin</span>
     </button>
 
-    <button id="btn-tour" class="dock-btn" type="button" aria-pressed="false" title="Start or pause guided World Tour">
+    <button id="btn-history" class="dock-btn is-amber" type="button" aria-pressed="false" title="Compare historical events between any two cities">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        <circle cx="6" cy="19" r="3"></circle>
+        <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+        <circle cx="18" cy="5" r="3"></circle>
       </svg>
-      <span>World Tour</span>
+      <span>History A↔B</span>
+    </button>
+
+    <button id="btn-tiles" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle Google Earth–style HD satellite image tiles">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span>HD Tiles</span>
     </button>
 
     <button id="btn-citylights" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle night-side city lights">
@@ -1215,7 +1641,7 @@
       <span>City Lights</span>
     </button>
 
-    <button id="btn-grid" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle planetary graticule, equator, tropics & polar circles">
+    <button id="btn-grid" class="dock-btn is-active" type="button" aria-pressed="true" title="Toggle lat/lng graticule, equator, tropics & polar circles">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10"></circle>
         <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -1224,24 +1650,22 @@
       <span>Grid</span>
     </button>
 
-    <button id="btn-sunmode" class="dock-btn" type="button" title="Cycle solar illumination angle (Twilight / Night Glow / Daylight)">
+    <button id="btn-sunmode" class="dock-btn" type="button" title="Cycle solar lighting (Twilight / Night Glow / Daylight)">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4"></circle>
         <path d="M12 2v2"></path>
         <path d="M12 20v2"></path>
-        <path d="m4.93 4.93 1.41 1.41"></path>
-        <path d="m17.66 17.66 1.41 1.41"></path>
         <path d="M2 12h2"></path>
         <path d="M20 12h2"></path>
       </svg>
       <span id="sunmode-label">Sun: Twilight</span>
     </button>
 
-    <button id="btn-quality" class="dock-btn" type="button" aria-pressed="false" title="Switch between Smooth (1x DPR) and HD Retina rendering">
+    <button id="btn-quality" class="dock-btn is-active" type="button" aria-pressed="true" title="Switch between HD Retina and Eco 1x rendering">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
       </svg>
-      <span id="quality-label">Perf: Smooth</span>
+      <span id="quality-label">Perf: HD</span>
     </button>
 
     <button id="btn-reset" class="dock-btn" type="button" title="Reset camera to full orbital view">
@@ -1253,9 +1677,11 @@
     </button>
   </footer>
 
-  <!-- Lightweight engine scripts only; Earth textures load asynchronously after Frame 1 -->
+  <!-- Local classic scripts (works via file://, http://, and Android WebView) -->
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/OrbitControls.js"></script>
+  <script src="./world-data.js"></script>
+  <script src="./history-engine.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
